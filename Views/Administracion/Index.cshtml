@@ -1,7 +1,28 @@
+@model DashboardVM
 @{ ViewData["Title"] = "Administración"; }
 <section class="marco pagina administracion-inicio">
-    <h1>Administración</h1>
-    <p>Gestiona la colección y la actividad del local.</p>
+    <header class="admin-cabecera">
+        <div><p class="admin-etiqueta">CHACHAWILLKA · ADMINISTRACIÓN</p><h1>Panel de la tienda</h1><p>Una mirada rápida a la actividad del local.</p></div>
+        <p class="admin-fecha">Hoy · @Model.Hoy.ToString("dd/MM/yyyy")<br /><small>Hora de Lima</small></p>
+    </header>
+    <div class="admin-indicadores" aria-label="Resumen de la tienda">
+        <a class="panel admin-indicador" asp-controller="Operacion" asp-action="Index"><span>Pedidos de hoy</span><strong>@Model.PedidosHoy</strong><small>Según fecha del pedido</small></a>
+        <a class="panel admin-indicador" asp-controller="Operacion" asp-action="Index"><span>Pagos por revisar</span><strong>@Model.PagosPendientes</strong><small>Pendientes de verificación</small></a>
+        <a class="panel admin-indicador" asp-controller="Operacion" asp-action="Index"><span>Listos para recojo</span><strong>@Model.PedidosPorRecojo</strong><small>Pedidos esperando al cliente</small></a>
+        <a class="panel admin-indicador" asp-action="Reportes"><span>Cobrado hoy</span><strong>S/ @Model.CobradoHoy.ToString("0.00")</strong><small>Pagos verificados hoy</small></a>
+    </div>
+    <div class="admin-resumen">
+        <section class="panel admin-bloque"><div class="admin-titulo"><div><p class="admin-etiqueta">SEGUIMIENTO</p><h2>Pedidos recientes</h2></div><a asp-controller="Operacion" asp-action="Index">Ver pedidos →</a></div>
+            @if (Model.PedidosRecientes.Count == 0) { <p>Aún no hay pedidos para mostrar.</p> }
+            else { <ul class="admin-lista">@foreach (var pedido in Model.PedidosRecientes) { <li><span><strong>@(pedido.Codigo ?? $"Pedido #{pedido.Id_Pedido}")</strong><small>@pedido.Fecha.ToString("dd/MM/yyyy") · @pedido.Situacion.Etiqueta()</small></span><strong>S/ @pedido.Total.ToString("0.00")</strong></li> }</ul> }
+        </section>
+        <section class="panel admin-bloque"><div class="admin-titulo"><div><p class="admin-etiqueta">INVENTARIO</p><h2>Existencias bajas</h2></div><a asp-action="Catalogo">Ver catálogo →</a></div>
+            <p>Productos activos con 5 unidades disponibles o menos.</p>
+            @if (Model.ProductosBajos.Count == 0) { <p>No hay productos activos con existencias bajas.</p> }
+            else { <ul class="admin-lista">@foreach (var producto in Model.ProductosBajos) { <li><span>@producto.Nombre</span><strong>@producto.Disponible disponibles</strong></li> }</ul> }
+        </section>
+    </div>
+    <div class="admin-seccion"><p class="admin-etiqueta">GESTIÓN</p><h2>Accesos del administrador</h2><p>Las herramientas de siempre, en un solo lugar.</p></div>
     <div class="modulos administracion-destinos">
         <a class="panel modulo" asp-action="Catalogo"><h2>Catálogo e inventario <span class="flecha" aria-hidden="true"></span></h2><p>Productos, categorías y movimientos de stock.</p></a>
         <a class="panel modulo" asp-controller="Operacion" asp-action="Index"><h2>Pedidos <span class="flecha" aria-hidden="true"></span></h2><p>Pagos, preparación, recojo y consultas pendientes.</p></a>

@@ -10,8 +10,8 @@
         <form asp-action="Producto" asp-route-id="@ViewData["Id"]" method="post" class="formulario">
             <div asp-validation-summary="All" class="validacion" role="alert"></div>
             <input asp-for="Version" type="hidden" />
-            <label asp-for="Nombre"></label><input asp-for="Nombre" required maxlength="50" />
-            <label asp-for="Descripcion">Descripción</label><textarea asp-for="Descripcion" required maxlength="200"></textarea>
+            <label asp-for="Nombre"></label><input asp-for="Nombre" required minlength="3" maxlength="50" />
+            <label asp-for="Descripcion">Descripción</label><textarea asp-for="Descripcion" required minlength="5" maxlength="200"></textarea>
             <label asp-for="CategoriaId">Categoría</label>
             <select asp-for="CategoriaId" required><option value="">Seleccionar</option>
                 @foreach (var categoria in categorias) { <option value="@categoria.Id_Categoria">@categoria.Nombre_Categoria</option> }

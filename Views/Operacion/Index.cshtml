@@ -2,6 +2,7 @@
 @{ ViewData["Title"] = "Operación"; }
 <section class="marco pagina">
     <div class="seccion-cabecera"><div><h1>Operación</h1><p>Revisa el pago, prepara el pedido y registra el recojo.</p></div></div>
+    <p class="operacion-ayuda">Flujo habitual: pendiente de pago → pago en revisión → confirmado → en preparación → listo para recoger → retirado. Antes de confirmar el pago, también se puede cancelar indicando un motivo.</p>
     <form asp-action="Index" method="get" class="form-linea filtro-interno">
         <label for="estado">Filtrar por estado</label>
         <select id="estado" name="estado"><option value="">Todos</option>

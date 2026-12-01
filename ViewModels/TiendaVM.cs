@@ -21,8 +21,8 @@ public sealed class PagoVM
 
 public sealed class ProductoVM
 {
-    [Required, StringLength(50)] public string Nombre { get; set; } = "";
-    [Required, StringLength(200)] public string Descripcion { get; set; } = "";
+    [Required, StringLength(50, MinimumLength = 3, ErrorMessage = "El nombre debe tener entre 3 y 50 caracteres."), RegularExpression(@".*\p{L}.*\p{L}.*", ErrorMessage = "El nombre debe incluir al menos dos letras.")] public string Nombre { get; set; } = "";
+    [Required, StringLength(200, MinimumLength = 5, ErrorMessage = "La descripción debe tener entre 5 y 200 caracteres."), RegularExpression(@"[\s\S]*\p{L}[\s\S]*\p{L}[\s\S]*", ErrorMessage = "La descripción debe incluir al menos dos letras.")] public string Descripcion { get; set; } = "";
     [Range(1, int.MaxValue)] public int CategoriaId { get; set; }
     [Range(typeof(decimal), "0.01", "99999", ParseLimitsInInvariantCulture = true)] public decimal Precio { get; set; }
     public bool Activo { get; set; } = true;

@@ -17,7 +17,25 @@ public class AdministracionController(AppDbContext db, IPasswordHasher<Usuario> 
 {
     private int Actor => int.Parse(User.FindFirstValue(ClaimTypes.NameIdentifier)!);
 
-    public IActionResult Index() => View();
+    public async Task<IActionResult> Index()
+    {
+        var hoy = RelojTienda.Hoy;
+        var inicio = RelojTienda.Medianoche(hoy);
+        var fin = RelojTienda.Medianoche(hoy.AddDays(1));
+        var modelo = new DashboardVM
+        {
+            Hoy = hoy,
+            PedidosHoy = await db.pedidos.CountAsync(p => p.Fecha == hoy),
+            PagosPendientes = await db.pagos.CountAsync(p => p.Situacion == EstadoPago.PendienteRevision),
+            PedidosPorRecojo = await db.pedidos.CountAsync(p => p.Situacion == EstadoPedido.ListoRecojo),
+            CobradoHoy = await db.pagos.Where(p => p.Situacion == EstadoPago.Verificado && p.Revisado >= inicio && p.Revisado < fin).SumAsync(p => (decimal?)p.Monto) ?? 0,
+            ProductosBajos = await db.productos.AsNoTracking().Where(p => p.Activo && p.Stock - p.Reservado <= 5)
+                .OrderBy(p => p.Stock - p.Reservado).ThenBy(p => p.Nombre).Take(5).ToListAsync(),
+            PedidosRecientes = await db.pedidos.AsNoTracking().Where(p => p.Situacion != EstadoPedido.Historico)
+                .OrderByDescending(p => p.Creado).ThenByDescending(p => p.Id_Pedido).Take(5).ToListAsync()
+        };
+        return View(modelo);
+    }
 
     public async Task<IActionResult> Catalogo()
     {
@@ -44,6 +62,11 @@ public class AdministracionController(AppDbContext db, IPasswordHasher<Usuario> 
     [HttpPost]
     public async Task<IActionResult> Producto(int? id, ProductoVM modelo)
     {
+        modelo.Nombre = modelo.Nombre?.Trim() ?? "";
+        modelo.Descripcion = modelo.Descripcion?.Trim() ?? "";
+        ModelState.Remove(nameof(modelo.Nombre));
+        ModelState.Remove(nameof(modelo.Descripcion));
+        TryValidateModel(modelo);
         if (!await db.categorias.AnyAsync(c => c.Id_Categoria == modelo.CategoriaId))
             ModelState.AddModelError(nameof(modelo.CategoriaId), "Elige una categoría válida.");
         if (decimal.Round(modelo.Precio, 2) != modelo.Precio)
@@ -78,8 +101,8 @@ public class AdministracionController(AppDbContext db, IPasswordHasher<Usuario> 
     [HttpPost]
     public async Task<IActionResult> Categoria(int? id, string? nombre, bool activa)
     {
-        if (string.IsNullOrWhiteSpace(nombre) || nombre.Trim().Length > 50)
-            return Mensaje(nameof(Catalogo), "Ingresa un nombre de categoría válido.", true);
+        if (string.IsNullOrWhiteSpace(nombre) || nombre.Trim().Length is < 3 or > 50 || nombre.Count(char.IsLetter) < 2)
+            return Mensaje(nameof(Catalogo), "La categoría debe tener entre 3 y 50 caracteres e incluir al menos dos letras.", true);
         nombre = nombre.Trim();
         if (await db.categorias.AnyAsync(c => c.Nombre_Categoria == nombre && c.Id_Categoria != id))
             return Mensaje(nameof(Catalogo), "Ya existe una categoría con ese nombre.", true);

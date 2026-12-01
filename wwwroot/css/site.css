@@ -498,3 +498,27 @@ dialog::backdrop { background: #09191099; }
     @starting-style { .bolsa[open],.ficha[open] { transform: translateY(100%); } }
 }
 @media (prefers-reduced-transparency:reduce) { .cabecera { backdrop-filter: none; background: var(--cream); } }
+.admin-cabecera { display: flex; justify-content: space-between; align-items: end; gap: 1.5rem; flex-wrap: wrap; }
+.admin-cabecera h1 { margin: .35rem 0; }
+.admin-cabecera p, .admin-seccion p { color: var(--muted); }
+.admin-etiqueta { font-size: .72rem; letter-spacing: .12em; font-weight: 700; }
+.admin-fecha { text-align: right; }
+.admin-indicadores { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 1rem; margin-top: 2rem; }
+.admin-indicador { display: flex; flex-direction: column; gap: .5rem; color: var(--ink); text-decoration: none; padding: 1.3rem; }
+.admin-indicador strong { font-size: clamp(1.7rem, 3vw, 2.4rem); line-height: 1.1; }
+.admin-indicador small, .admin-lista small { color: var(--muted); }
+.admin-indicador:hover, .admin-indicador:focus-visible { border-color: var(--acento-tinta); }
+.admin-resumen { display: grid; grid-template-columns: 1fr 1fr; gap: 1rem; margin-top: 1rem; }
+.admin-titulo { display: flex; justify-content: space-between; align-items: start; gap: 1rem; flex-wrap: wrap; }
+.admin-titulo h2, .admin-seccion h2 { font-size: 1.7rem; }
+.admin-titulo a { white-space: nowrap; }
+.admin-lista { list-style: none; padding: 0; margin: 1rem 0 0; }
+.admin-lista li { display: flex; justify-content: space-between; gap: 1rem; align-items: center; padding: .85rem 0; border-top: 1px solid var(--line); }
+.admin-lista li span { min-width: 0; }
+.admin-lista small { display: block; margin-top: .2rem; }
+.admin-seccion { margin-top: 3rem; }
+@media (max-width: 850px) { .admin-indicadores { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+@media (max-width: 600px) { .admin-resumen { grid-template-columns: 1fr; } .admin-fecha { text-align: left; } }
+.inventario-ayuda, .operacion-ayuda { max-width: 75ch; color: var(--muted); margin: 1rem 0; }
+.inventario-alerta { display: inline-block; margin: .25rem 0; padding: .2rem .45rem; border: 1px solid currentColor; border-radius: .35rem; font-size: .75rem; font-weight: 700; }
+.tabla-scroll:focus-visible, .administracion-inicio a:focus-visible, .pagina summary:focus-visible { outline: 3px solid var(--acento-tinta); outline-offset: 3px; }
