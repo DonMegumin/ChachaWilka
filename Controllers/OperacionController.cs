@@ -14,16 +14,24 @@ public class OperacionController(AppDbContext db, PedidosTienda pedidos) : Contr
 {
     private int Actor => int.Parse(User.FindFirstValue(ClaimTypes.NameIdentifier)!);
 
-    public async Task<IActionResult> Index(EstadoPedido? estado)
+    public async Task<IActionResult> Index(EstadoPedido? estado, DateOnly? fecha, int pagina = 1)
     {
+        const int tamano = 50;
+        pagina = Math.Clamp(pagina, 1, 100000);
         var consulta = db.pedidos.AsNoTracking();
         if (estado != null)
             consulta = consulta.Where(p => p.Situacion == estado);
+        if (fecha != null)
+            consulta = consulta.Where(p => p.Fecha == fecha);
         ViewData["Estado"] = estado;
+        ViewData["Fecha"] = fecha;
+        ViewData["Pagina"] = pagina;
         ViewData["Consultas"] = await db.Consultas.AsNoTracking().Where(c => c.Respondida == null).OrderBy(c => c.Creada)
             .Take(20).Select(c => new { c.PedidoId, c.Pedido.Codigo }).Select(c => new KeyValuePair<int, string>(c.PedidoId, c.Codigo ?? "Pedido")).ToListAsync();
-        return View(await consulta.OrderByDescending(p => p.Id_Pedido).Take(100)
-            .Select(p => new PedidoResumen(p.Id_Pedido, p.Codigo, p.Fecha, p.Total, p.Situacion, p.Usuarios.Nombre)).ToListAsync());
+        var resultados = await consulta.OrderByDescending(p => p.Id_Pedido).Skip((pagina - 1) * tamano).Take(tamano + 1)
+            .Select(p => new PedidoResumen(p.Id_Pedido, p.Codigo, p.Fecha, p.Total, p.Situacion, p.Usuarios.Nombre)).ToListAsync();
+        ViewData["HaySiguiente"] = resultados.Count > tamano;
+        return View(resultados.Take(tamano).ToList());
     }
 
     [HttpPost]
@@ -63,6 +71,11 @@ public class OperacionController(AppDbContext db, PedidosTienda pedidos) : Contr
 
     private async Task<IActionResult> Cambiar(int id, Func<Task> operacion)
     {
+        if (!ModelState.IsValid)
+        {
+            TempData["Error"] = "Revisa los datos enviados e inténtalo de nuevo.";
+            return RedirectToAction("Detalle", "Pedidos", new { id });
+        }
         try
         {
             await operacion();

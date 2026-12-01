@@ -6,6 +6,7 @@
     <div class="dos-columnas">
         <div class="panel">
             <h2>Cuentas registradas</h2>
+            <p>Las cuentas de cliente no se convierten en personal. Para empleados o administradores, crea una cuenta independiente.</p>
             @foreach (var cuenta in Model)
             {
                 <article class="cuenta-admin">
@@ -26,7 +27,7 @@
                         <form asp-action="CambiarCuenta" asp-route-id="@cuenta.Id_Usuario" method="post" class="form-linea">
                             <label class="solo-lectura" for="rol-@cuenta.Id_Usuario">Rol de @cuenta.Nombre</label>
                             <select id="rol-@cuenta.Id_Usuario" name="rol">
-                                @foreach (var rol in new[] { RolesTienda.Cliente, RolesTienda.Empleado, RolesTienda.Administrador })
+                                @foreach (var rol in cuenta.Rol.Nombre_Rol == RolesTienda.Cliente ? new[] { RolesTienda.Cliente } : new[] { RolesTienda.Cliente, RolesTienda.Empleado, RolesTienda.Administrador })
                                 { <option value="@rol" selected="@(cuenta.Rol.Nombre_Rol == rol)">@rol</option> }
                             </select>
                             <label class="casilla"><input type="checkbox" name="activo" value="true" checked="@cuenta.Activo" /> Activa</label>

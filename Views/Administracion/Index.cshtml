@@ -6,18 +6,18 @@
         <p class="admin-fecha">Hoy · @Model.Hoy.ToString("dd/MM/yyyy")<br /><small>Hora de Lima</small></p>
     </header>
     <div class="admin-indicadores" aria-label="Resumen de la tienda">
-        <a class="panel admin-indicador" asp-controller="Operacion" asp-action="Index"><span>Pedidos de hoy</span><strong>@Model.PedidosHoy</strong><small>Según fecha del pedido</small></a>
-        <a class="panel admin-indicador" asp-controller="Operacion" asp-action="Index"><span>Pagos por revisar</span><strong>@Model.PagosPendientes</strong><small>Pendientes de verificación</small></a>
-        <a class="panel admin-indicador" asp-controller="Operacion" asp-action="Index"><span>Listos para recojo</span><strong>@Model.PedidosPorRecojo</strong><small>Pedidos esperando al cliente</small></a>
-        <a class="panel admin-indicador" asp-action="Reportes"><span>Cobrado hoy</span><strong>S/ @Model.CobradoHoy.ToString("0.00")</strong><small>Pagos verificados hoy</small></a>
+        <a class="panel admin-indicador" asp-controller="Operacion" asp-action="Index" asp-route-fecha="@Model.Hoy.ToString("yyyy-MM-dd")"><span>Pedidos de hoy</span><strong>@Model.PedidosHoy</strong><small>Según fecha del pedido ↗</small></a>
+        <a class="panel admin-indicador" asp-controller="Operacion" asp-action="Index" asp-route-estado="EnRevision"><span>Pagos por revisar</span><strong>@Model.PagosPendientes</strong><small>Ver pedidos en revisión ↗</small></a>
+        <a class="panel admin-indicador" asp-controller="Operacion" asp-action="Index" asp-route-estado="ListoRecojo"><span>Listos para recojo</span><strong>@Model.PedidosPorRecojo</strong><small>Ver pedidos listos ↗</small></a>
+        <a class="panel admin-indicador" asp-action="Reportes" asp-route-desde="@Model.Hoy.ToString("yyyy-MM-dd")" asp-route-hasta="@Model.Hoy.ToString("yyyy-MM-dd")"><span>Cobrado hoy</span><strong>S/ @Model.CobradoHoy.ToString("0.00")</strong><small>Pagos verificados hoy ↗</small></a>
     </div>
     <div class="admin-resumen">
         <section class="panel admin-bloque"><div class="admin-titulo"><div><p class="admin-etiqueta">SEGUIMIENTO</p><h2>Pedidos recientes</h2></div><a asp-controller="Operacion" asp-action="Index">Ver pedidos →</a></div>
             @if (Model.PedidosRecientes.Count == 0) { <p>Aún no hay pedidos para mostrar.</p> }
-            else { <ul class="admin-lista">@foreach (var pedido in Model.PedidosRecientes) { <li><span><strong>@(pedido.Codigo ?? $"Pedido #{pedido.Id_Pedido}")</strong><small>@pedido.Fecha.ToString("dd/MM/yyyy") · @pedido.Situacion.Etiqueta()</small></span><strong>S/ @pedido.Total.ToString("0.00")</strong></li> }</ul> }
+            else { <ul class="admin-lista">@foreach (var pedido in Model.PedidosRecientes) { <li><span><a asp-controller="Pedidos" asp-action="Detalle" asp-route-id="@pedido.Id_Pedido">@(pedido.Codigo ?? $"Pedido #{pedido.Id_Pedido}")</a><small>@pedido.Fecha.ToString("dd/MM/yyyy") · @pedido.Situacion.Etiqueta()</small></span><strong>S/ @pedido.Total.ToString("0.00")</strong></li> }</ul> }
         </section>
         <section class="panel admin-bloque"><div class="admin-titulo"><div><p class="admin-etiqueta">INVENTARIO</p><h2>Existencias bajas</h2></div><a asp-action="Catalogo">Ver catálogo →</a></div>
-            <p>Productos activos con 5 unidades disponibles o menos.</p>
+            <p>Hasta 5 productos activos con 5 unidades disponibles o menos. Consulta el catálogo para ver todos.</p>
             @if (Model.ProductosBajos.Count == 0) { <p>No hay productos activos con existencias bajas.</p> }
             else { <ul class="admin-lista">@foreach (var producto in Model.ProductosBajos) { <li><span>@producto.Nombre</span><strong>@producto.Disponible disponibles</strong></li> }</ul> }
         </section>

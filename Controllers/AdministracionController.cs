@@ -101,6 +101,8 @@ public class AdministracionController(AppDbContext db, IPasswordHasher<Usuario> 
     [HttpPost]
     public async Task<IActionResult> Categoria(int? id, string? nombre, bool activa)
     {
+        if (!ModelState.IsValid)
+            return Mensaje(nameof(Catalogo), "Revisa los datos de la categoría.", true);
         if (string.IsNullOrWhiteSpace(nombre) || nombre.Trim().Length is < 3 or > 50 || nombre.Count(char.IsLetter) < 2)
             return Mensaje(nameof(Catalogo), "La categoría debe tener entre 3 y 50 caracteres e incluir al menos dos letras.", true);
         nombre = nombre.Trim();
@@ -122,7 +124,7 @@ public class AdministracionController(AppDbContext db, IPasswordHasher<Usuario> 
     [HttpPost]
     public async Task<IActionResult> Stock(int id, int cantidad, string? motivo)
     {
-        if (cantidad == 0 || cantidad is < -100000 or > 100000 || string.IsNullOrWhiteSpace(motivo) || motivo.Trim().Length > 200)
+        if (!ModelState.IsValid || cantidad == 0 || cantidad is < -100000 or > 100000 || string.IsNullOrWhiteSpace(motivo) || motivo.Trim().Length > 200)
             return Mensaje(nameof(Catalogo), "Indica una cantidad distinta de cero y un motivo de hasta 200 caracteres.", true);
         var producto = await db.productos.FindAsync(id);
         if (producto is null)
@@ -192,7 +194,7 @@ public class AdministracionController(AppDbContext db, IPasswordHasher<Usuario> 
     [HttpPost]
     public async Task<IActionResult> CambiarCuenta(int id, string rol, bool activo)
     {
-        if (rol is not (RolesTienda.Cliente or RolesTienda.Empleado or RolesTienda.Administrador))
+        if (!ModelState.IsValid || rol is not (RolesTienda.Cliente or RolesTienda.Empleado or RolesTienda.Administrador))
             return Mensaje(nameof(Usuarios), "Elige un rol válido.", true);
         await using var transaccion = await db.Database.BeginTransactionAsync(IsolationLevel.Serializable);
         try
@@ -200,6 +202,8 @@ public class AdministracionController(AppDbContext db, IPasswordHasher<Usuario> 
             var cuenta = await db.usuarios.Include(u => u.Rol).SingleOrDefaultAsync(u => u.Id_Usuario == id);
             if (cuenta is null || !cuenta.TieneHash)
                 return NotFound();
+            if (cuenta.Rol.Nombre_Rol == RolesTienda.Cliente && rol != RolesTienda.Cliente)
+                return Mensaje(nameof(Usuarios), "Una cuenta de cliente no puede convertirse en personal. Crea una cuenta de personal independiente.", true);
             if (cuenta.Activo && cuenta.Rol.Nombre_Rol == RolesTienda.Administrador && (!activo || rol != RolesTienda.Administrador) &&
                 !await db.usuarios.AnyAsync(u => u.Id_Usuario != id && u.TieneHash && u.Activo && u.Rol.Nombre_Rol == RolesTienda.Administrador))
                 return Mensaje(nameof(Usuarios), "Debe quedar al menos un administrador activo.", true);
@@ -235,6 +239,9 @@ public class AdministracionController(AppDbContext db, IPasswordHasher<Usuario> 
     public async Task<IActionResult> Ajustes(AjustesTienda modelo, string? versionActual)
     {
         ModelState.Remove(nameof(AjustesTienda.Version));
+        foreach (var campo in new[] { nameof(AjustesTienda.PrecioCombo), nameof(AjustesTienda.PrecioComboCremas) })
+            if (!Request.HasFormContentType || !Request.Form.ContainsKey(campo))
+                ModelState.AddModelError(campo, "Indica un precio; usa cero para ocultar la caja.");
         foreach (var campo in new[] { nameof(AjustesTienda.Yape), nameof(AjustesTienda.TitularYape), nameof(AjustesTienda.Horario), nameof(AjustesTienda.WhatsApp) })
         {
             if (ModelState.TryGetValue(campo, out var valor) && string.IsNullOrWhiteSpace(valor.AttemptedValue))
@@ -281,8 +288,10 @@ public class AdministracionController(AppDbContext db, IPasswordHasher<Usuario> 
 
     public async Task<IActionResult> Reportes(DateOnly? desde, DateOnly? hasta)
     {
+        if (!ModelState.IsValid)
+            return Mensaje(nameof(Reportes), "Ingresa fechas válidas.", true);
         var fin = hasta ?? RelojTienda.Hoy;
-        var inicio = desde ?? fin.AddDays(-29);
+        var inicio = desde ?? (fin.DayNumber >= 29 ? fin.AddDays(-29) : DateOnly.MinValue);
         if (inicio > fin || inicio.Year < 2000 || fin.Year > 2100 || fin.DayNumber - inicio.DayNumber > 366)
             return Mensaje(nameof(Reportes), "Selecciona un período válido de hasta un año.", true);
         var inicioLima = RelojTienda.Medianoche(inicio);
@@ -293,10 +302,14 @@ public class AdministracionController(AppDbContext db, IPasswordHasher<Usuario> 
             .SumAsync(p => p.Total);
         var estados = await db.pedidos.Where(p => p.Fecha >= inicio && p.Fecha <= fin)
             .GroupBy(p => p.Situacion).Select(g => new ConteoEstado(g.Key, g.Count())).ToListAsync();
+        var conteosPorDia = await db.pedidos.Where(p => p.Fecha >= inicio && p.Fecha <= fin)
+            .GroupBy(p => p.Fecha).Select(g => new { Fecha = g.Key, Cantidad = g.Count() })
+            .OrderBy(x => x.Fecha).ToListAsync();
+        var actividad = conteosPorDia.Select(d => new ConteoDia(d.Fecha, d.Cantidad)).ToList();
         var inventario = await db.productos.AsNoTracking().OrderBy(p => p.Nombre).ToListAsync();
         var movimientos = await db.Movimientos.AsNoTracking().Where(m => m.Fecha >= inicioLima && m.Fecha < finLima)
             .Include(m => m.Producto).OrderByDescending(m => m.Fecha).Take(100).ToListAsync();
-        return View(new ReportesVM(inicio, fin, cobrado, vendido, estados, inventario, movimientos));
+        return View(new ReportesVM(inicio, fin, cobrado, vendido, estados, inventario, movimientos, actividad));
     }
 
     private async Task<IActionResult> VistaProducto(ProductoVM modelo, int? id = null)

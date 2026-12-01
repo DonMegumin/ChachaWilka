@@ -1,27 +1,71 @@
 @model ReportesVM
-@{ ViewData["Title"] = "Reportes"; }
-<section class="marco pagina">
-    <a class="regreso" asp-action="Index">← Administración</a>
-    <h1>Reportes</h1>
-    <form asp-action="Reportes" method="get" class="form-linea filtro-interno">
+@{
+    ViewData["Title"] = "Dashboard y reportes";
+    var totalPedidos = Model.Estados.Sum(e => e.Cantidad);
+    var bajos = Model.Inventario.Count(p => p.Activo && p.Disponible <= 5);
+    var ultimosDias = Math.Min(7, Model.Hasta.DayNumber - Model.Desde.DayNumber + 1);
+    var dias = Enumerable.Range(0, ultimosDias).Select(i => Model.Hasta.AddDays(i - ultimosDias + 1))
+        .Select(fecha => new ConteoDia(fecha, Model.Actividad.FirstOrDefault(d => d.Fecha == fecha)?.Cantidad ?? 0)).ToList();
+    var maximoDia = Math.Max(1, dias.Max(d => d.Cantidad));
+    var alertas = Model.Inventario.Where(p => p.Activo && p.Disponible <= 5).OrderBy(p => p.Disponible).ThenBy(p => p.Nombre).Take(5).ToList();
+}
+<div class="marco pagina reportes-dashboard reportes-shell">
+    <aside class="dashboard-sidebar" aria-label="Navegación de administración">
+        <a class="dashboard-marca" asp-action="Index">Chacha<span>Willka</span><small>ADMINISTRACIÓN</small></a>
+        <nav aria-label="Secciones del dashboard">
+            <a href="#resumen" aria-current="page">▦ <span>Resumen general</span></a>
+            <a href="#pedidos">▤ <span>Actividad y pedidos</span></a>
+            <a href="#inventario">◫ <span>Inventario</span></a>
+            <a href="#movimientos">↗ <span>Movimientos</span></a>
+        </nav>
+        <p>GESTIÓN DE TIENDA</p>
+        <nav aria-label="Módulos de administración">
+            <a asp-controller="Operacion" asp-action="Index">◷ <span>Pedidos del local</span></a>
+            <a asp-action="Catalogo">◇ <span>Catálogo</span></a>
+            <a asp-action="Usuarios">♙ <span>Cuentas</span></a>
+            <a asp-action="Ajustes">⚙ <span>Ajustes</span></a>
+        </nav>
+        <div class="sidebar-nota"><strong>Tu tienda, de un vistazo</strong><small>Información del período elegido y existencias actuales.</small></div>
+    </aside>
+    <div class="dashboard-contenido" id="resumen">
+    <header class="reportes-cabecera"><div><p class="admin-etiqueta">PANEL DE ADMINISTRACIÓN</p><h1>Dashboard de la tienda</h1><p>Un resumen de la actividad y el inventario de ChachaWillka.</p></div><span>@Model.Desde.ToString("dd MMM yyyy") — @Model.Hasta.ToString("dd MMM yyyy")</span></header>
+    <form asp-action="Reportes" method="get" class="panel form-linea filtro-interno">
         <label for="desde">Desde</label><input type="date" name="desde" id="desde" value="@Model.Desde.ToString("yyyy-MM-dd")" required />
         <label for="hasta">Hasta</label><input type="date" name="hasta" id="hasta" value="@Model.Hasta.ToString("yyyy-MM-dd")" required />
         <button class="boton boton-secundario" type="submit">Consultar</button>
     </form>
-    <div class="modulos">
-        <section class="panel"><h2>Cobros verificados</h2><strong class="precio-destacado">S/ @Model.Cobrado.ToString("0.00")</strong><p>Según la fecha de verificación en Yape.</p></section>
-        <section class="panel"><h2>Ventas retiradas</h2><strong class="precio-destacado">S/ @Model.Vendido.ToString("0.00")</strong><p>Según la fecha de recojo en el local.</p></section>
-        <section class="panel"><h2>Pedidos por estado</h2>
-        @if (Model.Estados.Count == 0) { <p>No hubo pedidos en este período.</p> }
-        @foreach (var estado in Model.Estados) { <div class="linea-pedido"><span>@estado.Estado.Etiqueta()</span><strong>@estado.Cantidad</strong></div> }
-        </section>
+    <div class="reportes-indicadores">
+        <section class="panel reporte-indicador"><h2>Cobros verificados</h2><strong>S/ @Model.Cobrado.ToString("0.00")</strong><p>Por fecha de verificación en Yape.</p></section>
+        <section class="panel reporte-indicador"><h2>Ventas retiradas</h2><strong>S/ @Model.Vendido.ToString("0.00")</strong><p>Por fecha de recojo en el local.</p></section>
+        <section class="panel reporte-indicador"><h2>Pedidos del período</h2><strong>@totalPedidos</strong><p>Según fecha de creación.</p></section>
+        <section class="panel reporte-indicador"><h2>Stock bajo ahora</h2><strong>@bajos</strong><p>Productos activos con 5 unidades o menos.</p></section>
     </div>
-    <section class="margen-superior"><h2>Inventario actual</h2>
+    <div class="dashboard-graficos" id="pedidos">
+    <section class="panel reporte-grafico"><div class="dashboard-titulo"><div><h2>Actividad de pedidos</h2><p>Últimos @ultimosDias días del período seleccionado.</p></div><span class="dashboard-chip">Por día</span></div>
+        <div class="grafico-columnas" role="img" aria-label="Pedidos por día: @string.Join(", ", dias.Select(d => $"{d.Fecha:dd/MM}: {d.Cantidad}"))">
+            @foreach (var dia in dias) { <div class="grafico-dia"><span>@dia.Cantidad</span><div class="grafico-pista"><div class="grafico-columna" style="height: @(dia.Cantidad * 100 / maximoDia)%"></div></div><small>@dia.Fecha.ToString("dd/MM")</small></div> }
+        </div>
+        <p class="dashboard-pie">Pedidos registrados según su fecha de creación.</p>
+    </section>
+    <section class="panel reporte-estados"><div><h2>Pedidos por estado</h2><p>Distribución del período seleccionado.</p></div>
+        @if (totalPedidos == 0) { <p>No hubo pedidos en este período.</p> }
+        else { <ul class="reporte-barras">@foreach (var estado in Model.Estados.OrderByDescending(e => e.Cantidad)) { <li><div><span>@estado.Estado.Etiqueta()</span><strong>@estado.Cantidad</strong></div><progress max="@totalPedidos" value="@estado.Cantidad" aria-label="@estado.Estado.Etiqueta(): @estado.Cantidad de @totalPedidos pedidos"></progress></li> }</ul> }
+    </section>
+    </div>
+    <div class="dashboard-detalles">
+        <section class="panel dashboard-tarjeta"><h2>Inventario por revisar</h2><p>Hasta cinco productos activos con menor disponibilidad.</p>
+            @if (alertas.Count == 0) { <p>No hay productos activos con stock bajo.</p> }
+            else { <ul class="dashboard-alertas">@foreach (var producto in alertas) { <li><a asp-action="Producto" asp-route-id="@producto.Id_Producto">@producto.Nombre</a><strong>@producto.Disponible uds.</strong></li> }</ul> }
+            <a asp-action="Catalogo">Ver catálogo →</a>
+        </section>
+        <section class="panel dashboard-tarjeta"><h2>Resumen del período</h2><p>Indicadores para el rango de fechas elegido.</p><dl><div><dt>Pedidos registrados</dt><dd>@totalPedidos</dd></div><div><dt>Cobros verificados</dt><dd>S/ @Model.Cobrado.ToString("0.00")</dd></div><div><dt>Ventas retiradas</dt><dd>S/ @Model.Vendido.ToString("0.00")</dd></div></dl><a asp-controller="Operacion" asp-action="Index">Ir a pedidos →</a></section>
+    </div>
+    <section class="margen-superior" id="inventario"><h2>Inventario actual</h2><p>Las existencias corresponden al momento de la consulta, no al período elegido.</p>
         <div class="tabla-scroll"><table><thead><tr><th scope="col">Producto</th><th scope="col">Existencia</th><th scope="col">Reserva</th><th scope="col">Disponible</th></tr></thead><tbody>
         @foreach (var p in Model.Inventario) { <tr><th scope="row">@p.Nombre</th><td>@p.Stock</td><td>@p.Reservado</td><td>@p.Disponible</td></tr> }
         </tbody></table></div>
     </section>
-    <section class="margen-superior"><h2>Movimientos del período</h2>
+    <section class="margen-superior" id="movimientos"><h2>Movimientos del período</h2><p>Se muestran los 100 movimientos más recientes del período.</p>
         @if (Model.Movimientos.Count == 0) { <p>No hay movimientos para estas fechas.</p> }
         else
         {
@@ -30,4 +74,5 @@
             </tbody></table></div>
         }
     </section>
-</section>
+    </div>
+</div>

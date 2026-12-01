@@ -39,6 +39,8 @@ public sealed class CuentaPersonalVM
 }
 
 public sealed record ReportesVM(DateOnly Desde, DateOnly Hasta, decimal Cobrado, decimal Vendido,
-    IReadOnlyList<ConteoEstado> Estados, IReadOnlyList<Producto> Inventario, IReadOnlyList<MovimientoInventario> Movimientos);
+    IReadOnlyList<ConteoEstado> Estados, IReadOnlyList<Producto> Inventario, IReadOnlyList<MovimientoInventario> Movimientos,
+    IReadOnlyList<ConteoDia> Actividad);
 public sealed record ConteoEstado(EstadoPedido Estado, int Cantidad);
+public sealed record ConteoDia(DateOnly Fecha, int Cantidad);
 public sealed record CuentaVM(string Nombre, string Correo, string Telefono, bool DeclaracionPendiente);

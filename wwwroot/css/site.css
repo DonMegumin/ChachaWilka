@@ -522,3 +522,61 @@ dialog::backdrop { background: #09191099; }
 .inventario-ayuda, .operacion-ayuda { max-width: 75ch; color: var(--muted); margin: 1rem 0; }
 .inventario-alerta { display: inline-block; margin: .25rem 0; padding: .2rem .45rem; border: 1px solid currentColor; border-radius: .35rem; font-size: .75rem; font-weight: 700; }
 .tabla-scroll:focus-visible, .administracion-inicio a:focus-visible, .pagina summary:focus-visible { outline: 3px solid var(--acento-tinta); outline-offset: 3px; }
+.paginacion-admin { display: flex; align-items: center; justify-content: center; gap: 1.5rem; margin: 1.5rem 0; }
+.administracion-inicio .admin-cabecera { padding-bottom: 1.5rem; border-bottom: 1px solid var(--line); }
+.administracion-inicio .admin-indicador { border-top: 3px solid var(--acento-tinta); transition: transform .15s ease, border-color .15s ease; }
+.administracion-inicio .admin-indicador:hover { transform: translateY(-3px); }
+.administracion-inicio .admin-bloque { padding: clamp(1.25rem, 2.4vw, 2rem); }
+.administracion-inicio .admin-lista a { font-weight: 700; text-decoration-thickness: 1px; text-underline-offset: .2em; }
+.administracion-destinos .modulo:hover { border-color: var(--acento-tinta); }
+@media (prefers-reduced-motion: reduce) { .administracion-inicio .admin-indicador { transition: none; } }
+.reportes-cabecera { display: flex; justify-content: space-between; align-items: end; flex-wrap: wrap; gap: 1rem; padding-bottom: 1.5rem; border-bottom: 1px solid var(--line); }
+.reportes-cabecera h1 { margin: .35rem 0; }
+.reportes-cabecera p, .reportes-cabecera span, .reporte-indicador p, .reporte-estados > div p { color: var(--muted); }
+.reportes-cabecera span { font-size: .9rem; }
+.reportes-dashboard .filtro-interno { padding: 1rem 1.25rem; margin-top: 1.5rem; }
+.reportes-indicadores { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 1rem; margin-top: 1rem; }
+.reportes-dashboard .reporte-indicador { padding: 1.3rem; border-top: 3px solid var(--acento-tinta); }
+.reportes-dashboard .reporte-indicador h2 { font: inherit; font-weight: 700; font-size: .9rem; }
+.reporte-indicador strong { display: block; margin-top: .8rem; font-size: clamp(1.5rem, 2.8vw, 2.1rem); line-height: 1.1; }
+.reporte-indicador p { font-size: .85rem; }
+.reporte-estados { margin-top: 1rem; }
+.reportes-dashboard .reporte-estados h2 { font-size: 1.8rem; }
+.reporte-barras { list-style: none; padding: 0; margin: 1.5rem 0 0; display: grid; gap: 1rem; }
+.reporte-barras li > div { display: flex; justify-content: space-between; gap: 1rem; }
+.reporte-barras progress { display: block; width: 100%; height: .65rem; margin-top: .4rem; accent-color: var(--acento-tinta); }
+@media (max-width: 850px) { .reportes-indicadores { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+@media (max-width: 440px) { .reportes-indicadores { grid-template-columns: 1fr; } }
+.reportes-shell { display: grid; grid-template-columns: 220px minmax(0, 1fr); gap: 1.3rem; width: min(1500px, 96%); align-items: start; }
+.dashboard-sidebar { background: #142b22; color: #edf3e9; border-radius: 14px; padding: 1.4rem .85rem; position: sticky; top: 1rem; }
+.dashboard-marca { display: block; padding: .25rem .6rem 1.5rem; color: #fff; font: 700 1.35rem Georgia, serif; text-decoration: none; }
+.dashboard-marca span { color: #c4d9a7; font-style: italic; }
+.dashboard-marca small { display: block; font: 700 .58rem sans-serif; letter-spacing: .15em; color: #b3c9b6; margin-top: .45rem; }
+.dashboard-sidebar nav { display: grid; gap: .2rem; }
+.dashboard-sidebar nav a { display: flex; gap: .7rem; padding: .72rem .8rem; color: #dbe9d9; text-decoration: none; border-radius: 7px; font-size: .85rem; }
+.dashboard-sidebar nav a:hover, .dashboard-sidebar nav a[aria-current] { background: #355846; color: #fff; }
+.dashboard-sidebar > p { margin: 1.7rem .8rem .6rem; color: #afc3b1; font-size: .62rem; font-weight: 700; letter-spacing: .1em; }
+.sidebar-nota { margin-top: 2rem; border: 1px solid #597365; border-radius: 8px; padding: .85rem; font-size: .78rem; }
+.sidebar-nota small { display: block; color: #c3d2c1; margin-top: .4rem; }
+.dashboard-contenido { min-width: 0; }
+.dashboard-contenido .reportes-cabecera h1 { font-size: clamp(1.9rem, 3vw, 2.8rem); }
+.dashboard-graficos { display: grid; grid-template-columns: 1.2fr 1fr; gap: 1rem; margin-top: 1rem; }
+.dashboard-graficos .panel, .dashboard-detalles .panel { margin-top: 0; padding: 1.35rem; }
+.dashboard-graficos h2, .dashboard-detalles h2 { font-size: 1.35rem !important; }
+.dashboard-titulo { display: flex; justify-content: space-between; align-items: start; gap: 1rem; }
+.dashboard-titulo p, .dashboard-tarjeta > p, .dashboard-pie { color: var(--muted); font-size: .85rem; }
+.dashboard-chip { border-radius: 5px; background: var(--pale); color: var(--ink); padding: .3rem .55rem; font-size: .7rem; white-space: nowrap; }
+.grafico-columnas { height: 185px; display: flex; align-items: stretch; gap: .8rem; border-bottom: 1px solid var(--line); margin-top: 1rem; }
+.grafico-dia { flex: 1; display: flex; flex-direction: column; align-items: center; gap: .3rem; min-width: 0; font-size: .75rem; }
+.grafico-pista { width: min(36px, 80%); flex: 1; display: flex; align-items: end; background: var(--pale); border-radius: 4px 4px 0 0; }
+.grafico-columna { background: #477e5a; width: 100%; border-radius: 4px 4px 0 0; }
+.grafico-dia small { color: var(--muted); white-space: nowrap; }
+.dashboard-pie { margin-top: .75rem; }
+.dashboard-detalles { display: grid; grid-template-columns: 1fr 1fr; gap: 1rem; margin-top: 1rem; }
+.dashboard-tarjeta > a { display: inline-block; margin-top: 1rem; font-weight: 700; font-size: .85rem; }
+.dashboard-alertas { list-style: none; margin: 1rem 0 0; padding: 0; }
+.dashboard-alertas li, .dashboard-tarjeta dl div { display: flex; justify-content: space-between; gap: 1rem; padding: .55rem 0; border-bottom: 1px solid var(--line); font-size: .85rem; }
+.dashboard-tarjeta dl { margin: 1rem 0 0; }
+.dashboard-tarjeta dd { margin: 0; font-weight: 700; }
+@media (max-width: 950px) { .reportes-shell { grid-template-columns: 1fr; } .dashboard-sidebar { position: static; } .dashboard-sidebar nav { display: flex; flex-wrap: wrap; } .dashboard-sidebar > p, .sidebar-nota { display: none; } .dashboard-marca { padding-bottom: .6rem; } }
+@media (max-width: 650px) { .dashboard-graficos, .dashboard-detalles { grid-template-columns: 1fr; } .grafico-columnas { gap: .3rem; } }
