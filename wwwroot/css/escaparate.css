@@ -125,3 +125,36 @@
     .ficha-texto { padding: 1.35rem; }
 }
 @media (max-width:365px) { .catalogo-completo .productos { grid-template-columns: 1fr; } }
+
+/* Colores y detalles inspirados en la identidad de la marca. */
+.historia-marca { position: relative; overflow: hidden; background: #233d30; color: #fbf0d9; margin-top: clamp(2rem, 5vw, 4rem); }
+.historia-marca-interior { display: grid; grid-template-columns: 1fr 1fr; align-items: center; gap: clamp(2rem, 6vw, 6rem); padding-block: clamp(3.5rem, 7vw, 6rem) clamp(5rem, 9vw, 7rem); }
+.historia-etiqueta, .coleccion-antetitulo { color: #a0472b; font-size: .72rem; letter-spacing: .15em; font-weight: 800; }
+.historia-marca .historia-etiqueta { color: #e7bb80; }
+.historia-marca h2 { max-width: 12ch; margin-top: .85rem; font-size: clamp(2.3rem, 4.4vw, 4.4rem); }
+.historia-marca h2 em { color: #e7bb80; font-family: var(--editorial); font-weight: 500; }
+.historia-marca-interior > div + div { max-width: 45ch; font-size: 1.05rem; line-height: 1.8; }
+.historia-marca a { display: inline-block; margin-top: 1.3rem; color: #f3d4a2; font-weight: 700; text-decoration: underline; text-underline-offset: .3em; }
+.historia-montanas { position: absolute; bottom: 0; left: 0; right: 0; height: 3rem; background: #bd805e; clip-path: polygon(0 100%, 0 65%, 10% 20%, 20% 80%, 31% 12%, 42% 75%, 52% 25%, 63% 85%, 74% 12%, 85% 75%, 94% 25%, 100% 55%, 100% 100%); }
+.coleccion-antetitulo { margin-bottom: .7rem; }
+.coleccion .coleccion-intro { max-width: 48ch; margin-top: .8rem; color: var(--muted); font-size: 1rem; line-height: 1.55; }
+.coleccion .producto { border-radius: 12px; border-color: var(--line); }
+.coleccion .producto-foto { border-bottom: 4px solid #b76942; }
+.coleccion .producto-texto { gap: .5rem; }
+.coleccion .detalle-categoria { color: #9a492f; }
+.coleccion .producto-acciones strong { color: #984329; font-size: 1rem; }
+.coleccion .boton-redondo { background: #eed6ba; color: #573321; }
+.coleccion .boton-redondo:hover { background: #a34e30; color: #fff; }
+.guia-recojo h3 { font-size: 1.2rem; font-weight: 650; }
+.guia-recojo .pasos-recojo { margin-top: 1.2rem; }
+@media (prefers-reduced-motion: no-preference) {
+    .historia-marca-interior { animation: aparecer-historia .7s ease both; }
+    .guia-recojo { transition: transform .25s ease, box-shadow .25s ease; }
+    .guia-recojo:hover { transform: translateY(-4px); box-shadow: 0 12px 30px #223d3020; }
+    .historia-marca a, .ver-coleccion { transition: color .2s ease; }
+    .historia-marca a:hover { color: #fff; }
+    @keyframes aparecer-historia { from { opacity: 0; transform: translateY(12px); } to { opacity: 1; transform: translateY(0); } }
+}
+html[data-tema="oscuro"] .coleccion .coleccion-antetitulo, html[data-tema="oscuro"] .coleccion .detalle-categoria, html[data-tema="oscuro"] .coleccion .producto-acciones strong { color: #f0c18c; }
+html[data-tema="oscuro"] .coleccion .boton-redondo { background: #475c45; color: #fff; }
+@media (max-width: 680px) { .historia-marca-interior { grid-template-columns: 1fr; gap: 1.2rem; } .historia-marca h2 { max-width: none; } .coleccion .seccion-cabecera { align-items: flex-start; flex-wrap: wrap; } }

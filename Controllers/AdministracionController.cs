@@ -44,6 +44,24 @@ public class AdministracionController(AppDbContext db, IPasswordHasher<Usuario> 
     }
 
     [HttpGet]
+    public async Task<IActionResult> Categorias() => View(await db.categorias.AsNoTracking().OrderBy(c => c.Nombre_Categoria).ToListAsync());
+
+    [HttpGet]
+    public async Task<IActionResult> EditarCategoria(int? id)
+    {
+        if (id is null) return View(new Categoria { Activa = true });
+        var categoria = await db.categorias.AsNoTracking().SingleOrDefaultAsync(c => c.Id_Categoria == id);
+        return categoria is null ? NotFound() : View(categoria);
+    }
+
+    [HttpGet]
+    public async Task<IActionResult> AjustarStock(int id)
+    {
+        var producto = await db.productos.AsNoTracking().SingleOrDefaultAsync(p => p.Id_Producto == id);
+        return producto is null ? NotFound() : View(producto);
+    }
+
+    [HttpGet]
     public async Task<IActionResult> Producto(int? id)
     {
         if (id is null)
@@ -60,6 +78,7 @@ public class AdministracionController(AppDbContext db, IPasswordHasher<Usuario> 
     }
 
     [HttpPost]
+    [RequestSizeLimit(ArchivosPago.Maximo + 65_536)]
     public async Task<IActionResult> Producto(int? id, ProductoVM modelo)
     {
         modelo.Nombre = modelo.Nombre?.Trim() ?? "";
@@ -75,6 +94,23 @@ public class AdministracionController(AppDbContext db, IPasswordHasher<Usuario> 
         if (imagen != "" && (!System.Text.RegularExpressions.Regex.IsMatch(imagen, @"^[a-z0-9-]+\.(jpg|jpeg|png|webp)$") ||
             !System.IO.File.Exists(Path.Combine(entorno.WebRootPath, "images", "chachawillka", imagen))))
             ModelState.AddModelError(nameof(modelo.Imagen), "Elige una imagen existente de la marca.");
+        byte[]? imagenSubida = null;
+        string? extensionSubida = null;
+        if (modelo.ImagenNueva is not null)
+        {
+            try
+            {
+                var (contenido, tipo) = await ArchivosPago.LeerAsync(modelo.ImagenNueva, HttpContext.RequestAborted);
+                if (tipo is not ("image/jpeg" or "image/png"))
+                    ModelState.AddModelError(nameof(modelo.ImagenNueva), "Elige una imagen JPG o PNG.");
+                else
+                {
+                    imagenSubida = contenido;
+                    extensionSubida = tipo == "image/png" ? ".png" : ".jpg";
+                }
+            }
+            catch (ReglaTiendaException ex) { ModelState.AddModelError(nameof(modelo.ImagenNueva), ex.Message); }
+        }
         if (!ModelState.IsValid)
             return await VistaProducto(modelo, id);
 
@@ -90,35 +126,77 @@ public class AdministracionController(AppDbContext db, IPasswordHasher<Usuario> 
         producto.Categoria = categoria!.Nombre_Categoria;
         producto.Id_Categoria = categoria.Id_Categoria;
         producto.Precio = modelo.Precio;
+        string? rutaNueva = null;
+        if (imagenSubida is not null)
+        {
+            imagen = "subida-" + Guid.NewGuid().ToString("N") + extensionSubida;
+            rutaNueva = Path.Combine(entorno.WebRootPath, "images", "chachawillka", imagen);
+            var creado = false;
+            try
+            {
+                await using var archivo = new FileStream(rutaNueva, FileMode.CreateNew, FileAccess.Write, FileShare.None);
+                creado = true;
+                await archivo.WriteAsync(imagenSubida, HttpContext.RequestAborted);
+            }
+            catch (Exception ex) when (ex is IOException or UnauthorizedAccessException or OperationCanceledException)
+            {
+                if (creado) { try { System.IO.File.Delete(rutaNueva); } catch (IOException) { } catch (UnauthorizedAccessException) { } }
+                if (ex is OperationCanceledException) throw;
+                ModelState.AddModelError(nameof(modelo.ImagenNueva), "No se pudo guardar la imagen. Inténtalo de nuevo.");
+                return await VistaProducto(modelo, id);
+            }
+        }
         producto.Imagen = imagen;
         producto.Activo = modelo.Activo;
         if (id is null)
             db.productos.Add(producto);
 
-        return await GuardarAsync(nameof(Catalogo), "Producto guardado.");
+        try
+        {
+            await db.SaveChangesAsync();
+            rutaNueva = null;
+            return Mensaje(nameof(Catalogo), "Producto guardado.");
+        }
+        catch (DbUpdateConcurrencyException)
+        {
+            return Mensaje(nameof(Catalogo), "Alguien actualizó esa información. Vuelve a intentarlo.", true);
+        }
+        catch (DbUpdateException ex) when (ex.InnerException is SqlException { Number: 2601 or 2627 })
+        {
+            return Mensaje(nameof(Catalogo), "Ya existe un registro con esos datos.", true);
+        }
+        finally
+        {
+            if (rutaNueva is not null)
+            {
+                try { System.IO.File.Delete(rutaNueva); }
+                catch (IOException) { }
+                catch (UnauthorizedAccessException) { }
+            }
+        }
     }
 
     [HttpPost]
     public async Task<IActionResult> Categoria(int? id, string? nombre, bool activa)
     {
         if (!ModelState.IsValid)
-            return Mensaje(nameof(Catalogo), "Revisa los datos de la categoría.", true);
+            return Mensaje(nameof(Categorias), "Revisa los datos de la categoría.", true);
         if (string.IsNullOrWhiteSpace(nombre) || nombre.Trim().Length is < 3 or > 50 || nombre.Count(char.IsLetter) < 2)
-            return Mensaje(nameof(Catalogo), "La categoría debe tener entre 3 y 50 caracteres e incluir al menos dos letras.", true);
+            return Mensaje(nameof(Categorias), "La categoría debe tener entre 3 y 50 caracteres e incluir al menos dos letras.", true);
         nombre = nombre.Trim();
         if (await db.categorias.AnyAsync(c => c.Nombre_Categoria == nombre && c.Id_Categoria != id))
-            return Mensaje(nameof(Catalogo), "Ya existe una categoría con ese nombre.", true);
+            return Mensaje(nameof(Categorias), "Ya existe una categoría con ese nombre.", true);
 
         var categoria = id is null ? new Categoria() : await db.categorias.FindAsync(id);
         if (categoria is null)
             return NotFound();
         if (categoria.Nombre_Categoria is CatalogoMarca.Cremas or CatalogoMarca.Licores && nombre != categoria.Nombre_Categoria)
-            return Mensaje(nameof(Catalogo), "Las categorías que definen las cajas conservan su nombre.", true);
+            return Mensaje(nameof(Categorias), "Las categorías que definen las cajas conservan su nombre.", true);
         categoria.Nombre_Categoria = nombre;
         categoria.Activa = activa;
         if (id is null)
             db.categorias.Add(categoria);
-        return await GuardarAsync(nameof(Catalogo), "Categoría guardada.");
+        return await GuardarAsync(nameof(Categorias), "Categoría guardada.");
     }
 
     [HttpPost]
@@ -138,6 +216,16 @@ public class AdministracionController(AppDbContext db, IPasswordHasher<Usuario> 
 
     public async Task<IActionResult> Usuarios() => View(await db.usuarios.AsNoTracking().Include(u => u.Rol)
         .OrderBy(u => u.Nombre).ToListAsync());
+
+    [HttpGet]
+    public IActionResult CuentaPersonal() => View();
+
+    [HttpGet]
+    public async Task<IActionResult> EditarCuenta(int id)
+    {
+        var cuenta = await db.usuarios.AsNoTracking().Include(u => u.Rol).SingleOrDefaultAsync(u => u.Id_Usuario == id);
+        return cuenta is null ? NotFound() : View(cuenta);
+    }
 
     [HttpPost]
     public async Task<IActionResult> CrearPersonal(CuentaPersonalVM modelo)

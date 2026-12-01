@@ -1,0 +1,8 @@
+@model IReadOnlyList<Categoria>
+@{ ViewData["Title"] = "Categorías"; }
+<section class="marco pagina"><a class="regreso" asp-action="Catalogo">← Volver al catálogo</a>
+    <div class="seccion-cabecera"><div><h1>Categorías</h1><p>Organiza los productos de la tienda.</p></div><a class="boton boton-primario" asp-action="EditarCategoria">Nueva categoría +</a></div>
+    <div class="tabla-scroll"><table><thead><tr><th scope="col">Categoría</th><th scope="col">Estado</th><th scope="col">Acción</th></tr></thead><tbody>
+    @foreach (var categoria in Model) { <tr><th scope="row">@categoria.Nombre_Categoria</th><td>@(categoria.Activa ? "Visible" : "Oculta")</td><td><a class="subrayado" asp-action="EditarCategoria" asp-route-id="@categoria.Id_Categoria">Editar<span class="solo-lectura"> @categoria.Nombre_Categoria</span> →</a></td></tr> }
+    </tbody></table></div>
+</section>

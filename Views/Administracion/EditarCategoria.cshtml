@@ -1,0 +1,11 @@
+@model Categoria
+@{ var nueva = Model.Id_Categoria == 0; ViewData["Title"] = nueva ? "Nueva categoría" : "Editar categoría"; }
+<section class="marco pagina pagina-estrecha"><a class="regreso" asp-action="Categorias">← Volver a categorías</a>
+    <div class="panel"><h1>@ViewData["Title"]</h1>
+        <form asp-action="Categoria" asp-route-id="@(nueva ? (int?)null : Model.Id_Categoria)" method="post" class="formulario">
+            <label for="nombre">Nombre de categoría</label><input id="nombre" name="nombre" value="@Model.Nombre_Categoria" minlength="3" maxlength="50" required />
+            <label class="casilla"><input type="checkbox" name="activa" value="true" checked="@Model.Activa" /> Visible en la tienda</label>
+            <button class="boton boton-primario" type="submit">Guardar categoría</button>
+        </form>
+    </div>
+</section>

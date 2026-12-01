@@ -1,0 +1,13 @@
+@{ ViewData["Title"] = "Crear cuenta de personal"; }
+<section class="marco pagina pagina-estrecha">
+    <a class="regreso" asp-action="Usuarios">← Volver a cuentas</a>
+    <div class="panel"><h1>Crear cuenta de personal</h1><p>Registra una cuenta independiente para un empleado o administrador.</p>
+        <form asp-action="CrearPersonal" method="post" class="formulario">
+            <label for="Nombre">Nombre</label><input id="Nombre" name="Nombre" maxlength="50" required />
+            <label for="Correo">Correo</label><input id="Correo" name="Correo" type="email" maxlength="100" required />
+            <label for="Clave">Contraseña inicial</label><input id="Clave" name="Clave" type="password" autocomplete="new-password" minlength="12" maxlength="128" required />
+            <label for="Rol">Rol</label><select id="Rol" name="Rol"><option>Empleado</option><option>Administrador</option></select>
+            <button type="submit" class="boton boton-primario">Crear cuenta ↗</button>
+        </form>
+    </div>
+</section>

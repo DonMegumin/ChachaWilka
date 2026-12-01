@@ -7,7 +7,7 @@
     <a class="regreso" asp-action="Catalogo">← Catálogo e inventario</a>
     <div class="panel">
         <h1>@ViewData["Title"]</h1>
-        <form asp-action="Producto" asp-route-id="@ViewData["Id"]" method="post" class="formulario">
+        <form asp-action="Producto" asp-route-id="@ViewData["Id"]" method="post" enctype="multipart/form-data" class="formulario">
             <div asp-validation-summary="All" class="validacion" role="alert"></div>
             <input asp-for="Version" type="hidden" />
             <label asp-for="Nombre"></label><input asp-for="Nombre" required minlength="3" maxlength="50" />
@@ -17,10 +17,21 @@
                 @foreach (var categoria in categorias) { <option value="@categoria.Id_Categoria">@categoria.Nombre_Categoria</option> }
             </select>
             <label asp-for="Precio">Precio en soles</label><input asp-for="Precio" type="number" step="0.01" min="0.01" max="99999" required />
-            <label asp-for="Imagen">Imagen de la marca</label>
+            <label asp-for="Imagen">Imagen existente</label>
             <select asp-for="Imagen"><option value="">Sin imagen</option>@foreach (var imagen in (IReadOnlyList<string>)ViewData["Imagenes"]!) { <option value="@imagen">@imagen</option> }</select>
+            <label asp-for="ImagenNueva">O subir imagen desde tu equipo</label>
+            <input asp-for="ImagenNueva" type="file" accept="image/jpeg,image/png,.jpg,.jpeg,.png" />
+            <small>JPG o PNG, hasta 5 MB. Si eliges un archivo, reemplazará la imagen seleccionada.</small>
+            <div class="vista-imagen" data-vista-imagen data-carpeta="@Url.Content("~/images/chachawillka/")">
+                <p>Vista previa en el catálogo</p>
+                <div class="vista-producto">
+                    <div class="vista-producto-foto"><img alt="Vista previa de la imagen del producto" hidden /><small data-vista-vacia>Selecciona una imagen para verla aquí.</small></div>
+                    <div class="vista-producto-texto"><strong data-vista-nombre>Nombre del producto</strong><small data-vista-precio>Precio por definir</small></div>
+                </div>
+            </div>
             <label class="casilla"><input asp-for="Activo" /> Visible en el catálogo</label>
             <button type="submit" class="boton boton-primario">Guardar producto ↗</button>
         </form>
     </div>
 </section>
+@section Scripts { <script src="~/js/producto-imagen.js" asp-append-version="true" defer></script> }

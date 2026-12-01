@@ -9,26 +9,9 @@
     var maximoDia = Math.Max(1, dias.Max(d => d.Cantidad));
     var alertas = Model.Inventario.Where(p => p.Activo && p.Disponible <= 5).OrderBy(p => p.Disponible).ThenBy(p => p.Nombre).Take(5).ToList();
 }
-<div class="marco pagina reportes-dashboard reportes-shell">
-    <aside class="dashboard-sidebar" aria-label="Navegación de administración">
-        <a class="dashboard-marca" asp-action="Index">Chacha<span>Willka</span><small>ADMINISTRACIÓN</small></a>
-        <nav aria-label="Secciones del dashboard">
-            <a href="#resumen" aria-current="page">▦ <span>Resumen general</span></a>
-            <a href="#pedidos">▤ <span>Actividad y pedidos</span></a>
-            <a href="#inventario">◫ <span>Inventario</span></a>
-            <a href="#movimientos">↗ <span>Movimientos</span></a>
-        </nav>
-        <p>GESTIÓN DE TIENDA</p>
-        <nav aria-label="Módulos de administración">
-            <a asp-controller="Operacion" asp-action="Index">◷ <span>Pedidos del local</span></a>
-            <a asp-action="Catalogo">◇ <span>Catálogo</span></a>
-            <a asp-action="Usuarios">♙ <span>Cuentas</span></a>
-            <a asp-action="Ajustes">⚙ <span>Ajustes</span></a>
-        </nav>
-        <div class="sidebar-nota"><strong>Tu tienda, de un vistazo</strong><small>Información del período elegido y existencias actuales.</small></div>
-    </aside>
+<div class="marco pagina reportes-dashboard">
     <div class="dashboard-contenido" id="resumen">
-    <header class="reportes-cabecera"><div><p class="admin-etiqueta">PANEL DE ADMINISTRACIÓN</p><h1>Dashboard de la tienda</h1><p>Un resumen de la actividad y el inventario de ChachaWillka.</p></div><span>@Model.Desde.ToString("dd MMM yyyy") — @Model.Hasta.ToString("dd MMM yyyy")</span></header>
+    <header class="reportes-cabecera"><div><p class="admin-etiqueta">PANEL DE ADMINISTRACIÓN</p><h1>Dashboard de la tienda</h1><p>Actividad de pedidos, pagos e inventario.</p></div></header>
     <form asp-action="Reportes" method="get" class="panel form-linea filtro-interno">
         <label for="desde">Desde</label><input type="date" name="desde" id="desde" value="@Model.Desde.ToString("yyyy-MM-dd")" required />
         <label for="hasta">Hasta</label><input type="date" name="hasta" id="hasta" value="@Model.Hasta.ToString("yyyy-MM-dd")" required />
@@ -58,7 +41,7 @@
             else { <ul class="dashboard-alertas">@foreach (var producto in alertas) { <li><a asp-action="Producto" asp-route-id="@producto.Id_Producto">@producto.Nombre</a><strong>@producto.Disponible uds.</strong></li> }</ul> }
             <a asp-action="Catalogo">Ver catálogo →</a>
         </section>
-        <section class="panel dashboard-tarjeta"><h2>Resumen del período</h2><p>Indicadores para el rango de fechas elegido.</p><dl><div><dt>Pedidos registrados</dt><dd>@totalPedidos</dd></div><div><dt>Cobros verificados</dt><dd>S/ @Model.Cobrado.ToString("0.00")</dd></div><div><dt>Ventas retiradas</dt><dd>S/ @Model.Vendido.ToString("0.00")</dd></div></dl><a asp-controller="Operacion" asp-action="Index">Ir a pedidos →</a></section>
+        <section class="panel dashboard-tarjeta"><h2>Accesos rápidos</h2><p>Continúa con las tareas de la tienda.</p><ul class="dashboard-acciones"><li><a asp-controller="Operacion" asp-action="Index" asp-route-estado="EnRevision">Revisar pagos pendientes <span>→</span></a></li><li><a asp-controller="Operacion" asp-action="Index" asp-route-estado="ListoRecojo">Ver pedidos listos para recojo <span>→</span></a></li><li><a asp-action="Catalogo">Administrar inventario <span>→</span></a></li></ul></section>
     </div>
     <section class="margen-superior" id="inventario"><h2>Inventario actual</h2><p>Las existencias corresponden al momento de la consulta, no al período elegido.</p>
         <div class="tabla-scroll"><table><thead><tr><th scope="col">Producto</th><th scope="col">Existencia</th><th scope="col">Reserva</th><th scope="col">Disponible</th></tr></thead><tbody>

@@ -6,10 +6,10 @@
 }
 <section class="marco seccion coleccion @(completa ? "catalogo-completo" : "galeria")" id="coleccion" aria-labelledby="coleccion-titulo">
     <div class="seccion-cabecera">
-        @if (completa) { <h1 id="coleccion-titulo">La colección.</h1> }
+        @if (completa) { <div><p class="coleccion-antetitulo">HECHOS PARA COMPARTIR</p><h1 id="coleccion-titulo">La colección.</h1><p class="coleccion-intro">Descubre nuestros licores y cremas artesanales de Chachapoyas.</p></div> }
         else
         {
-            <h2 id="coleccion-titulo">Explora los sabores.</h2>
+            <div><p class="coleccion-antetitulo">LA COLECCIÓN · CHACHAWILLKA</p><h2 id="coleccion-titulo">Explora los sabores.</h2><p class="coleccion-intro">Encuentra tu favorito entre licores macerados y cremas artesanales.</p></div>
             <a class="ver-coleccion" asp-action="Coleccion">Ver toda la colección <span class="flecha" aria-hidden="true"></span></a>
         }
     </div>

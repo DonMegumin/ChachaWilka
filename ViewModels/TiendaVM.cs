@@ -27,6 +27,7 @@ public sealed class ProductoVM
     [Range(typeof(decimal), "0.01", "99999", ParseLimitsInInvariantCulture = true)] public decimal Precio { get; set; }
     public bool Activo { get; set; } = true;
     [StringLength(140)] public string? Imagen { get; set; }
+    public IFormFile? ImagenNueva { get; set; }
     public string? Version { get; set; }
 }
 

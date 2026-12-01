@@ -9,6 +9,13 @@
     }.Where(c => c.Precio > 0).ToArray();
 }
 <partial name="_Escena" />
+<section class="historia-marca" aria-labelledby="historia-titulo">
+    <div class="historia-marca-interior marco">
+        <div><p class="historia-etiqueta">NUESTRA TIERRA · CHACHAPOYAS</p><h2 id="historia-titulo">Una tradición que <em>se comparte.</em></h2></div>
+        <div><p>En ChachaWillka celebramos los sabores de nuestra tierra con licores macerados y cremas artesanales, hechos para descubrir y compartir.</p><a asp-action="Coleccion">Conoce la colección <span aria-hidden="true">↗</span></a></div>
+    </div>
+    <div class="historia-montanas" aria-hidden="true"></div>
+</section>
 <partial name="_Coleccion" model="Model" />
 <partial name="_Ficha" />
 <section class="cajas" id="cajas" aria-labelledby="cajas-titulo">
@@ -60,11 +67,11 @@
             }
         </div>
     </div>
-    <details class="guia-recojo"><summary>Cómo recoger mi pedido <span class="flecha" aria-hidden="true"></span></summary>
+    <section class="guia-recojo" aria-labelledby="guia-recojo-titulo"><h3 id="guia-recojo-titulo">Cómo recoger mi pedido</h3>
     <ol class="pasos-recojo">
         <li><h3>Haz tu pedido</h3><p>Elige tus botellas o arma una caja y confirma en la cesta.</p></li>
         <li><h3>Paga con Yape</h3><p>Consulta el importe y envía el comprobante desde tu pedido.</p></li>
         <li><h3>Pasa por el local</h3><p>Cuando tu pedido figure listo, presenta el código del pedido y tu documento.</p></li>
     </ol>
-    </details>
+    </section>
 </section>

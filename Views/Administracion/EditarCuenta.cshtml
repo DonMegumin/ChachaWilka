@@ -1,0 +1,27 @@
+@model Usuario
+@{ ViewData["Title"] = "Gestionar cuenta"; }
+<section class="marco pagina pagina-estrecha">
+    <a class="regreso" asp-action="Usuarios">← Volver a cuentas</a>
+    <div class="panel"><p class="admin-etiqueta">CUENTAS</p><h1>Gestionar cuenta</h1><p><strong>@Model.Nombre</strong><br />@Model.Correo</p>
+        @if (!Model.TieneHash)
+        {
+            <h2>Recuperar cuenta histórica</h2><p>Verifica la identidad del titular antes de crear una contraseña inicial.</p>
+            <form asp-action="RecuperarUsuario" asp-route-id="@Model.Id_Usuario" method="post" class="formulario">
+                <label for="clave">Contraseña inicial</label><input id="clave" name="clave" type="password" minlength="12" maxlength="128" autocomplete="new-password" required />
+                <button class="boton boton-secundario" type="submit">Recuperar como cliente</button>
+            </form>
+        }
+        else
+        {
+            @if (Model.Rol.Nombre_Rol == RolesTienda.Cliente) { <p>Las cuentas de cliente no pueden convertirse en personal.</p> }
+            <form asp-action="CambiarCuenta" asp-route-id="@Model.Id_Usuario" method="post" class="formulario">
+                <label for="rol">Rol</label><select id="rol" name="rol">
+                    @foreach (var rol in Model.Rol.Nombre_Rol == RolesTienda.Cliente ? new[] { RolesTienda.Cliente } : new[] { RolesTienda.Cliente, RolesTienda.Empleado, RolesTienda.Administrador })
+                    { <option value="@rol" selected="@(Model.Rol.Nombre_Rol == rol)">@rol</option> }
+                </select>
+                <label class="casilla"><input type="checkbox" name="activo" value="true" checked="@Model.Activo" /> Cuenta activa</label>
+                <button type="submit" class="boton boton-primario">Guardar cambios</button>
+            </form>
+        }
+    </div>
+</section>

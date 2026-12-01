@@ -5,6 +5,8 @@
     var personal = User.IsInRole(RolesTienda.Administrador) || User.IsInRole(RolesTienda.Empleado);
     var cesta = Carrito.Leer(Context.Session);
     var cantidad = cesta.Botellas.Values.Sum() + cesta.Combos.Count * 4;
+    var controlador = ViewContext.RouteData.Values["controller"]?.ToString();
+    var areaAdmin = User.IsInRole(RolesTienda.Administrador) && (controlador is "Administracion" or "Operacion" or "Pedidos");
 }
 <!DOCTYPE html>
 <html lang="es-PE" data-type="@(portada ? "product" : null)">
@@ -71,7 +73,7 @@
             </div>
         </div>
     </header>
-    @if (personal && !portada && !catalogo)
+    @if (personal && !areaAdmin && !portada && !catalogo)
     {
         <nav class="nav-personal" aria-label="Área de personal"><div class="marco">
             @if (User.IsInRole(RolesTienda.Administrador))
@@ -84,7 +86,9 @@
             <a asp-controller="Operacion" asp-action="Index">Pedidos del local</a>
         </div></nav>
     }
-    <main id="contenido">
+    <main id="contenido" class="@(areaAdmin ? "area-admin" : null)">
+        @if (areaAdmin) { <partial name="_AdminNav" /> }
+        <div class="@(areaAdmin ? "area-admin-contenido" : null)">
         @if (TempData["Aviso"] is string aviso)
         {
             <div class="aviso marco" role="status">@aviso</div>
@@ -94,6 +98,7 @@
             <div class="aviso aviso-error marco" role="alert">@error</div>
         }
         @RenderBody()
+        </div>
     </main>
     @if (!personal)
     {

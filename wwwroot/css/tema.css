@@ -4,6 +4,8 @@ html[data-tema="oscuro"] { color-scheme: dark; --ink: #edf3e9; --acento-tinta: #
 html[data-tema="oscuro"] .es-personal { --cream: #101b16; --paper: #26382d; --pale: #26382d; }
 html[data-tema="oscuro"] .cabecera { background: #14241df2; color: #edf3e9; border-bottom: 1px solid var(--line); }
 html[data-tema="oscuro"] .es-personal .cabecera, html[data-tema="oscuro"] .pie { background: #10231a; color: #edf3e9; }
+html[data-tema="oscuro"] .nav-personal { background: #26382d; }
+html[data-tema="oscuro"] .nav-personal a { color: #edf3e9; }
 html[data-tema="oscuro"] .boton-primario, html[data-tema="oscuro"] .filtros a[aria-current], html[data-tema="oscuro"] .elegido .elegir-signo, html[data-tema="oscuro"] .boton-redondo:hover { color: #fff; }
 html[data-tema="oscuro"] .cajas { color: #edf3e9; }
 html[data-tema="oscuro"] .detalle-categoria, html[data-tema="oscuro"] .visita h2 em { color: #c7d8b4; }
