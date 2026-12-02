@@ -10,8 +10,20 @@
 else
 {
     <p>@Model.Cantidad @(Model.Cantidad == 1 ? "botella" : "botellas") para recojo en Chachapoyas.</p>
-    @foreach (var linea in Model.Lineas.Where(l => l.Combo == null))
+    @foreach (var (id, cantidad) in Model.Seleccion.Botellas)
     {
+        var linea = Model.Lineas.FirstOrDefault(l => l.Combo == null && l.Producto.Id_Producto == id);
+        if (linea == null)
+        {
+            <div class="bolsa-linea">
+                <span><strong>Producto fuera de catálogo</strong><small>@cantidad @(cantidad == 1 ? "botella" : "botellas") sin disponibilidad</small></span>
+                <form asp-controller="Cesta" asp-action="Quitar" method="post">
+                    <input type="hidden" name="id" value="@id" />
+                    <button class="enlace subrayado" type="submit">Retirar</button>
+                </form>
+            </div>
+            continue;
+        }
         <div class="bolsa-linea">
             @if (!string.IsNullOrEmpty(linea.Producto.Imagen)) { <img src="~/images/chachawillka/@linea.Producto.Imagen" alt="" /> }
             <span><strong>@linea.Producto.Nombre</strong><small>@linea.Cantidad × S/ @linea.Precio.ToString("0.00")</small></span>
