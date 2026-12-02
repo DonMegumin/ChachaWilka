@@ -1,23 +1,6 @@
-<details class="apariencia" data-apariencia hidden>
-    <summary class="tema-control" aria-label="Apariencia">
-        <span class="tema-orbe" aria-hidden="true"></span><span class="tema-etiqueta">Apariencia</span>
-    </summary>
-    <div class="apariencia-panel">
-        <fieldset>
-            <legend>Tema</legend>
-            <div class="apariencia-temas">
-                <label><input type="radio" name="tema" value="claro" /><span class="tema-muestra tema-muestra-claro" aria-hidden="true"></span><span>Claro</span></label>
-                <label><input type="radio" name="tema" value="oscuro" /><span class="tema-muestra tema-muestra-oscuro" aria-hidden="true"></span><span>Oscuro</span></label>
-                <label><input type="radio" name="tema" value="sistema" /><span class="tema-muestra tema-muestra-sistema" aria-hidden="true"></span><span>Sistema</span></label>
-            </div>
-        </fieldset>
-        <fieldset>
-            <legend>Movimiento</legend>
-            <div class="apariencia-movimiento">
-                <label><input type="radio" name="movimiento" value="completo" /><span>Completo</span></label>
-                <label><input type="radio" name="movimiento" value="reducido" /><span>Suave</span></label>
-                <label><input type="radio" name="movimiento" value="sistema" /><span>Sistema</span></label>
-            </div>
-        </fieldset>
-    </div>
-</details>
+<button type="button" class="tema-control" data-cambiar-tema aria-label="Tema oscuro" aria-pressed="false" hidden>
+    <span class="tema-pista" aria-hidden="true">
+        <span class="tema-orbe"><span class="tema-sol"></span><span class="tema-luna"></span></span>
+    </span>
+    <span class="tema-etiqueta">Tema</span>
+</button>

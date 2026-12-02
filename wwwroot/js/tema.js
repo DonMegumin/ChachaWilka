@@ -2,70 +2,90 @@
     const raiz = document.documentElement;
     const oscuroSistema = matchMedia("(prefers-color-scheme: dark)");
     const reducirSistema = matchMedia("(prefers-reduced-motion: reduce)");
-    const opciones = {
-        tema: ["claro", "oscuro", "sistema"],
-        movimiento: ["completo", "reducido", "sistema"]
-    };
-    const preferencias = Object.fromEntries(Object.entries(opciones).map(([tipo, valores]) => {
-        try {
-            const guardada = localStorage.getItem("chachawillka-" + tipo);
-            if (valores.includes(guardada)) return [tipo, guardada];
-        } catch { }
-        return [tipo, "sistema"];
-    }));
 
-    function aplicar() {
-        raiz.dataset.tema = preferencias.tema === "sistema" ? (oscuroSistema.matches ? "oscuro" : "claro") : preferencias.tema;
-        raiz.dataset.movimiento = preferencias.movimiento === "sistema" ? (reducirSistema.matches ? "reducido" : "completo") : preferencias.movimiento;
+    function leerPreferencia(clave, opciones) {
+        try {
+            const valor = localStorage.getItem("chachawillka-" + clave);
+            if (opciones.includes(valor)) return valor;
+        } catch { }
+        return "sistema";
     }
-    aplicar();
-    oscuroSistema.addEventListener("change", aplicar);
-    reducirSistema.addEventListener("change", aplicar);
+
+    function guardarPreferencia(clave, valor) {
+        try { localStorage.setItem("chachawillka-" + clave, valor); } catch { }
+    }
+
+    let tema = leerPreferencia("tema", ["claro", "oscuro"]);
+    let movimiento = leerPreferencia("movimiento", ["completo", "reducido"]);
+    const temaActivo = () => tema === "sistema" ? (oscuroSistema.matches ? "oscuro" : "claro") : tema;
+
+    function aplicarMovimiento() {
+        raiz.dataset.movimiento = movimiento === "sistema"
+            ? (reducirSistema.matches ? "reducido" : "completo")
+            : movimiento;
+    }
+
+    raiz.dataset.tema = temaActivo();
+    aplicarMovimiento();
+    reducirSistema.addEventListener("change", aplicarMovimiento);
 
     document.addEventListener("DOMContentLoaded", () => {
-        const control = document.querySelector("[data-apariencia]");
-        const disparador = control.querySelector("summary");
-        for (const radio of control.querySelectorAll("input")) radio.checked = preferencias[radio.name] === radio.value;
-        control.hidden = false;
+        const boton = document.querySelector("[data-cambiar-tema]");
+        const selector = document.querySelector("[data-ajuste-movimiento]");
+        const preferencias = selector.closest("label");
+        let cambio;
+        let limpiezaFundido;
 
-        let transicionTema;
-        document.addEventListener("navegacion:inicio", () => transicionTema?.skipTransition());
-        control.addEventListener("change", evento => {
-            const { name, value } = evento.target;
-            if (!opciones[name]?.includes(value)) return;
-            preferencias[name] = value;
-            try { localStorage.setItem("chachawillka-" + name, value); } catch { }
-            const nuevoTema = value === "sistema" ? (oscuroSistema.matches ? "oscuro" : "claro") : value;
-            if (name !== "tema" || nuevoTema === raiz.dataset.tema) {
-                aplicar();
+        function aplicarTema() {
+            const oscuro = temaActivo() === "oscuro";
+            raiz.dataset.tema = oscuro ? "oscuro" : "claro";
+            boton.setAttribute("aria-pressed", String(oscuro));
+            boton.title = oscuro ? "Cambiar a tema claro" : "Cambiar a tema oscuro";
+        }
+
+        aplicarTema();
+        boton.hidden = false;
+        selector.value = movimiento;
+        preferencias.hidden = false;
+        oscuroSistema.addEventListener("change", aplicarTema);
+        selector.addEventListener("change", () => {
+            movimiento = selector.value;
+            guardarPreferencia("movimiento", movimiento);
+            aplicarMovimiento();
+        });
+        document.addEventListener("navegacion:inicio", () => cambio?.skipTransition());
+        boton.addEventListener("pointerdown", () => cambio?.skipTransition());
+
+        boton.addEventListener("click", () => {
+            tema = temaActivo() === "oscuro" ? "claro" : "oscuro";
+            guardarPreferencia("tema", tema);
+            cambio?.skipTransition();
+
+            if (typeof document.startViewTransition !== "function") {
+                clearTimeout(limpiezaFundido);
+                raiz.dataset.transicion = "tema-fundido";
+                // Registra la transición con la paleta actual antes de sustituirla.
+                getComputedStyle(document.body).backgroundColor;
+                aplicarTema();
+                limpiezaFundido = setTimeout(() => delete raiz.dataset.transicion, 320);
                 return;
             }
-            transicionTema?.skipTransition();
-            if (!document.startViewTransition || raiz.dataset.movimiento === "reducido") {
-                aplicar();
-                return;
-            }
-            const { x, y, width, height } = disparador.getBoundingClientRect();
+
+            const { x, y, width, height } = boton.querySelector(".tema-orbe").getBoundingClientRect();
             raiz.style.setProperty("--tema-x", x + width / 2 + "px");
             raiz.style.setProperty("--tema-y", y + height / 2 + "px");
-            raiz.dataset.transicion = "tema";
-            const transicion = document.startViewTransition(aplicar);
-            transicionTema = transicion;
+            raiz.dataset.transicion = raiz.dataset.movimiento === "reducido" ? "tema-suave" : "tema";
+            const actual = document.startViewTransition(aplicarTema);
+            cambio = actual;
+
             const limpiar = () => {
-                if (transicionTema !== transicion) return;
-                transicionTema = null;
-                if (raiz.dataset.transicion === "tema") delete raiz.dataset.transicion;
+                if (cambio !== actual) return;
+                cambio = null;
+                delete raiz.dataset.transicion;
+                raiz.style.removeProperty("--tema-x");
+                raiz.style.removeProperty("--tema-y");
             };
-            transicion.finished.then(limpiar, limpiar);
-        });
-        document.addEventListener("click", evento => {
-            if (control.open && !control.contains(evento.target)) control.open = false;
-        });
-        control.addEventListener("keydown", evento => {
-            if (evento.key === "Escape" && control.open) {
-                control.open = false;
-                disparador.focus();
-            }
+            actual.finished.then(limpiar, limpiar);
         });
     });
 })();

@@ -36,7 +36,7 @@
 .productos { gap: clamp(.85rem,1.5vw,1.45rem); }
 .galeria .productos { display: grid; grid-auto-flow: column; grid-template-columns: none; grid-auto-columns: clamp(240px,24%,365px); overflow-x: auto; scroll-snap-type: x mandatory; overscroll-behavior-inline: contain; scrollbar-width: thin; scrollbar-color: var(--line) transparent; padding: 4px 3px 12px; }
 .catalogo-completo .productos { grid-template-columns: repeat(auto-fill,minmax(min(100%,235px),1fr)); }
-.producto { scroll-snap-align: start; border: 1px solid var(--line); border-radius: 18px; overflow: hidden; background: var(--white); }
+.producto { scroll-snap-align: start; border: 1px solid var(--line); border-radius: 18px; overflow: hidden; background: linear-gradient(150deg,var(--white) 45%,color-mix(in srgb,var(--white) 78%,var(--pale))); }
 .producto-foto { position: relative; aspect-ratio: 1.28; background: var(--pale); }
 .producto-foto img { transition: transform .55s var(--asentar); }
 .producto:hover .producto-foto img,.producto:focus-within .producto-foto img { scale: 1; }
@@ -63,7 +63,7 @@
 .cerrar-ficha { position: absolute; top: .75rem; right: .75rem; background: #fffaf0; }
 .cerrar-ficha::before,.cerrar-ficha::after { grid-area: 1/1; content: ""; width: 1.05rem; height: 2px; background: currentColor; transform: rotate(45deg); }
 .cerrar-ficha::after { transform: rotate(-45deg); }
-.cajas { background: #132c24; border-radius: 28px; width: min(calc(100% - 2rem),1660px); margin: auto; }
+.cajas { background: var(--fondo-cajas); border-radius: 28px; width: min(calc(100% - 2rem),1660px); margin: auto; }
 .cajas .seccion { width: min(91%,1320px); }
 .cajas h2 em,.visita h2 em { font: italic 500 1.19em/1 var(--editorial); }
 .cajas h2 em { color: var(--lime); }
@@ -115,7 +115,7 @@
 @media (max-width:365px) { .catalogo-completo .productos { grid-template-columns: 1fr; } }
 
 /* Colores y detalles inspirados en la identidad de la marca. */
-.historia-marca { position: relative; overflow: hidden; background: #233d30; color: #fbf0d9; margin-top: clamp(2rem, 5vw, 4rem); }
+.historia-marca { position: relative; overflow: hidden; background: var(--fondo-historia); color: #fbf0d9; margin-top: clamp(2rem, 5vw, 4rem); }
 .historia-marca-interior { display: grid; grid-template-columns: 1fr 1fr; align-items: center; gap: clamp(2rem, 6vw, 6rem); padding-block: clamp(3.5rem, 7vw, 6rem) clamp(5rem, 9vw, 7rem); }
 .historia-etiqueta, .coleccion-antetitulo { color: #a0472b; font-size: .72rem; letter-spacing: .15em; font-weight: 800; }
 .historia-marca .historia-etiqueta { color: #e7bb80; }
@@ -123,7 +123,7 @@
 .historia-marca h2 em { color: #e7bb80; font-family: var(--editorial); font-weight: 500; }
 .historia-marca-interior > div + div { max-width: 45ch; font-size: 1.05rem; line-height: 1.8; }
 .historia-marca a { display: inline-block; margin-top: 1.3rem; color: #f3d4a2; font-weight: 700; text-decoration: underline; text-underline-offset: .3em; }
-.historia-montanas { position: absolute; bottom: 0; left: 0; right: 0; height: 3rem; background: #bd805e; clip-path: polygon(0 100%, 0 65%, 10% 20%, 20% 80%, 31% 12%, 42% 75%, 52% 25%, 63% 85%, 74% 12%, 85% 75%, 94% 25%, 100% 55%, 100% 100%); }
+.historia-montanas { position: absolute; bottom: 0; left: 0; right: 0; height: 3rem; background: linear-gradient(90deg,#d4aa7245,#d8ab726b 55%,#a46c4433); clip-path: polygon(0 100%, 0 65%, 10% 20%, 20% 80%, 31% 12%, 42% 75%, 52% 25%, 63% 85%, 74% 12%, 85% 75%, 94% 25%, 100% 55%, 100% 100%); }
 .coleccion-antetitulo { margin-bottom: .7rem; }
 .coleccion .coleccion-intro { max-width: 48ch; margin-top: .8rem; color: var(--muted); font-size: 1rem; line-height: 1.55; }
 .coleccion .producto { border-radius: 12px; border-color: var(--line); }
