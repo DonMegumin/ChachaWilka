@@ -1,0 +1,14 @@
+@model ValueTuple<AjustesTienda, bool>
+@{
+    ViewData["Title"] = "Cajas";
+    ViewData["Escaparate"] = true;
+}
+<header class="capitulo capitulo-cajas">
+    <img class="capitulo-foto" src="~/images/chachawillka/caja-licores.webp" alt="" fetchpriority="high" />
+    <div class="capitulo-texto">
+        <h1>Cuatro sabores.<br />Tu caja.</h1>
+        <p>Elige una colección y combina cuatro botellas para recoger en Chachapoyas.</p>
+        <a class="boton boton-lima" href="#cajas">Elegir caja <span class="flecha" aria-hidden="true"></span></a>
+    </div>
+</header>
+<partial name="_Cajas" model="Model" />

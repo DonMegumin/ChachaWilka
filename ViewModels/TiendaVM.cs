@@ -4,7 +4,8 @@ using ChachaWilka.Services;
 
 namespace ChachaWilka.ViewModels;
 
-public sealed record PortadaVM(IReadOnlyList<Producto> Productos, AjustesTienda Ajustes, string? Categoria, bool Disponible);
+public sealed record PortadaVM(IReadOnlyList<Producto> Productos, IReadOnlyList<string> Categorias,
+    AjustesTienda Ajustes, string? Categoria, bool Disponible);
 public sealed record ComboVM(string Categoria, IReadOnlyList<Producto> Productos, decimal Precio, bool Repeticiones);
 public sealed record CestaVM(CarritoCalculado Carrito, AjustesTienda Ajustes);
 public sealed record PedidoResumen(int Id, string? Codigo, DateOnly Fecha, decimal Total, EstadoPedido Estado, string? Cliente);

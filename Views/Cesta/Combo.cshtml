@@ -7,7 +7,7 @@
     var fotoCaja = Model.Categoria == CatalogoMarca.Cremas ? "caja-cremas.webp" : "caja-licores.webp";
 }
 <section class="marco pagina configurar-caja">
-    <a class="regreso" asp-controller="Home" asp-action="Index" asp-fragment="cajas">← Volver a las cajas</a>
+    <a class="regreso" asp-controller="Home" asp-action="Cajas">← Volver a las cajas</a>
     <header class="configurar-cabecera">
         <img class="configurar-foto" src="~/images/chachawillka/@fotoCaja" alt="" width="1200" height="800" />
         <div>
@@ -61,6 +61,7 @@
             <aside class="resumen-caja" aria-labelledby="tu-seleccion">
                 <h2 id="tu-seleccion">Tu caja</h2>
                 <p class="combo-progreso" role="status" data-progreso hidden>0 de 4 botellas</p>
+                <progress class="avance-caja" aria-label="Progreso de la caja" max="4" value="0" data-avance-caja hidden></progress>
                 <div class="bandeja bandeja-elegible" data-bandeja hidden>
                     @for (var i = 1; i <= 4; i++)
                     {
@@ -81,7 +82,7 @@
             <div>
                 <h2>Caja sin stock</h2>
                 <p>Estará disponible cuando haya suficientes sabores en esta colección.</p>
-                <a class="boton boton-secundario" asp-controller="Home" asp-action="Index" asp-route-categoria="@Model.Categoria" asp-fragment="coleccion">Ver @nombre en la colección</a>
+                <a class="boton boton-secundario" asp-controller="Home" asp-action="Coleccion" asp-route-categoria="@Model.Categoria">Ver @nombre en la colección</a>
             </div>
         </div>
     }

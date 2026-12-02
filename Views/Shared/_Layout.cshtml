@@ -5,8 +5,11 @@
     var personal = User.IsInRole(RolesTienda.Administrador) || User.IsInRole(RolesTienda.Empleado);
     var cesta = Carrito.Leer(Context.Session);
     var cantidad = cesta.Botellas.Values.Sum() + cesta.Combos.Count * 4;
+    var accion = ViewContext.RouteData.Values["action"]?.ToString();
+    var escaparate = portada || catalogo || ViewData["Escaparate"] is true;
     var controlador = ViewContext.RouteData.Values["controller"]?.ToString();
     var areaAdmin = User.IsInRole(RolesTienda.Administrador) && (controlador is "Administracion" or "Operacion" or "Pedidos");
+    var vistaLocal = !personal && !IsSectionDefined("Scripts") && (controlador is "Home" or "Cesta" or "Pedidos" or "Login");
 }
 <!DOCTYPE html>
 <html lang="es-PE" data-type="@(portada ? "product" : null)">
@@ -19,31 +22,36 @@
     <title>@ViewData["Title"] — ChachaWillka</title>
     <link rel="icon" type="image/jpeg" href="~/images/chachawillka/instagram-perfil.jpg" />
     <link rel="stylesheet" href="~/css/site.css" asp-append-version="true" />
-    @if (portada || catalogo)
+    @if (escaparate || vistaLocal)
     {
         <meta name="page-type" content="product" />
         <meta name="site-kind" content="other" />
         <link rel="stylesheet" href="~/css/escaparate.css" asp-append-version="true" />
+    }
+    @if (escaparate || vistaLocal)
+    {
         <script src="~/js/escaparate.js" asp-append-version="true" defer></script>
     }
     <link rel="stylesheet" href="~/css/tema.css" asp-append-version="true" />
     <script src="~/js/site.js" asp-append-version="true" defer></script>
+    <script src="~/js/movimiento.js" asp-append-version="true" defer></script>
+    <script src="~/js/navegacion.js" asp-append-version="true" defer></script>
 </head>
-<body class="@(portada ? "es-portada" : "") @(personal && !portada ? "es-personal" : "")">
+<body class="@(portada ? "es-portada" : "") @(personal && !portada ? "es-personal" : "")" data-vista-local="@(vistaLocal ? (User.Identity?.IsAuthenticated == true ? "cuenta" : "visitante") : null)">
     <a class="skip" href="#contenido">Saltar al contenido</a>
     <header class="cabecera">
         <div class="marco cabecera-interior">
             <a class="marca" asp-controller="Home" asp-action="Index" aria-label="ChachaWillka, inicio">Chacha<i>Willka</i><span>.</span></a>
             <nav class="navegacion" id="menu-principal" aria-label="Navegación principal">
-                <a asp-controller="Home" asp-action="Coleccion">Colección</a>
+                <a asp-controller="Home" asp-action="Coleccion" aria-current="@(catalogo ? "page" : null)">Colección</a>
                 @if (!personal)
                 {
-                    <a class="nav-cajas" asp-controller="Home" asp-action="Index" asp-fragment="cajas">Cajas</a>
-                    <a asp-controller="Home" asp-action="Index" asp-fragment="recojo">Recojo</a>
+                    <a class="nav-cajas" asp-controller="Home" asp-action="Cajas" aria-current="@((controlador, accion) is ("Home", "Cajas") or ("Cesta", "Combo") ? "page" : null)">Cajas</a>
+                    <a asp-controller="Home" asp-action="Recojo" aria-current="@(controlador == "Home" && accion == "Recojo" ? "page" : null)">Recojo</a>
                 }
                 @if (User.IsInRole(RolesTienda.Administrador))
                 {
-                    <a asp-controller="Administracion" asp-action="Index">Administración</a>
+                    <a asp-controller="Administracion" asp-action="Index" aria-current="@(areaAdmin ? "page" : null)">Administración</a>
                 }
                 else if (User.IsInRole(RolesTienda.Empleado))
                 {
@@ -51,11 +59,11 @@
                 }
                 else if (User.IsInRole(RolesTienda.Cliente))
                 {
-                    <a asp-controller="Pedidos" asp-action="Index">Mis pedidos</a>
+                    <a asp-controller="Pedidos" asp-action="Index" aria-current="@(controlador == "Pedidos" ? "page" : null)">Mis pedidos</a>
                 }
             </nav>
             <div class="cuenta-nav">
-                <button type="button" class="tema-control" data-tema aria-pressed="false">Modo oscuro</button>
+                <partial name="_Apariencia" />
                 <button type="button" class="menu-movil" aria-expanded="false" aria-controls="menu-principal" hidden>Menú</button>
                 @if (User.Identity?.IsAuthenticated == true)
                 {
@@ -73,6 +81,7 @@
             </div>
         </div>
     </header>
+    <p class="solo-lectura" role="status" data-estado-navegacion></p>
     @if (personal && !areaAdmin && !portada && !catalogo)
     {
         <nav class="nav-personal" aria-label="Área de personal"><div class="marco">
@@ -86,7 +95,7 @@
             <a asp-controller="Operacion" asp-action="Index">Pedidos del local</a>
         </div></nav>
     }
-    <main id="contenido" class="@(areaAdmin ? "area-admin" : null)">
+    <main id="contenido" tabindex="-1" class="@(areaAdmin ? "area-admin" : null)">
         @if (areaAdmin) { <partial name="_AdminNav" /> }
         <div class="@(areaAdmin ? "area-admin-contenido" : null)">
         @if (TempData["Aviso"] is string aviso)
@@ -113,6 +122,14 @@
         <div class="marco pie-interior">
             <div><a class="marca" asp-controller="Home" asp-action="Index">Chacha<i>Willka</i><span>.</span></a><p>Licores y cremas artesanales · Chachapoyas</p></div>
             <nav aria-label="Información de la tienda"><a asp-controller="Home" asp-action="Privacy">Privacidad</a><a href="https://www.instagram.com/chachawillka/" target="_blank" rel="noopener noreferrer">Instagram ↗</a></nav>
+            <label class="ajuste-movimiento" hidden>
+                <span>Movimiento</span>
+                <select data-ajuste-movimiento>
+                    <option value="sistema">Sistema</option>
+                    <option value="completo">Completo</option>
+                    <option value="reducido">Suave</option>
+                </select>
+            </label>
             <p class="pie-consumo">Venta para mayores de 18 años.<br />Disfruta con responsabilidad.</p>
         </div>
     </footer>

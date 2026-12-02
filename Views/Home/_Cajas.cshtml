@@ -1,0 +1,42 @@
+@model ValueTuple<AjustesTienda, bool>
+@{
+    var personal = User.IsInRole(RolesTienda.Administrador) || User.IsInRole(RolesTienda.Empleado);
+    var cajas = new[] {
+        (Nombre: "Licores", Foto: "caja-licores.webp", Precio: Model.Item1.PrecioCombo),
+        (Nombre: "Cremas", Foto: "caja-cremas.webp", Precio: Model.Item1.PrecioComboCremas)
+    }.Where(c => c.Precio > 0).ToArray();
+}
+<section class="cajas" id="cajas" aria-labelledby="cajas-titulo">
+    <div class="marco seccion">
+        <div class="seccion-cabecera cajas-cabecera">
+            <h2 id="cajas-titulo">Arma <em>tu caja.</em></h2>
+            @if (ViewData["Portada"] is true) { <a class="enlace-flecha" asp-controller="Home" asp-action="Cajas">Ver las cajas <span class="flecha" aria-hidden="true"></span></a> }
+        </div>
+        <div class="cajas-lista" data-revelar="tarjetas">
+            @if (cajas.Length == 0)
+            {
+                <p>Por el momento no hay cajas disponibles.</p>
+            }
+            @foreach (var caja in cajas)
+            {
+                <article class="caja" id="caja-@caja.Nombre.ToLowerInvariant()">
+                    <div class="caja-foto">
+                        <img src="~/images/chachawillka/@caja.Foto" alt="Presentación referencial de la caja ChachaWillka de @caja.Nombre.ToLowerInvariant()"
+                             width="1200" height="800" loading="lazy" />
+                    </div>
+                    <div class="caja-datos">
+                        <div>
+                            <h3>Caja de @caja.Nombre.ToLowerInvariant()</h3>
+                            <p>4 botellas · S/ @caja.Precio.ToString("0.00", System.Globalization.CultureInfo.InvariantCulture)</p>
+                        </div>
+                        @if (Model.Item2 && !personal)
+                        {
+                            <a class="boton boton-linea" asp-controller="Cesta" asp-action="Combo" asp-route-categoria="@caja.Nombre"
+                               aria-label="Armar caja de @caja.Nombre.ToLowerInvariant()">Armar caja <span class="flecha" aria-hidden="true"></span></a>
+                        }
+                    </div>
+                </article>
+            }
+        </div>
+    </div>
+</section>

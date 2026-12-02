@@ -1,0 +1,29 @@
+@model AjustesTienda
+<section class="marco seccion visita" id="recojo" aria-labelledby="recojo-titulo" data-revelar>
+    <div>
+        <h2 id="recojo-titulo">@(ViewData["Portada"] is true ? "Recojo en el local" : "Datos del local")</h2>
+        <div class="datos-recojo">
+            <p>@Model.Direccion</p>
+            @if (!string.IsNullOrWhiteSpace(Model.Horario))
+            {
+                <p>@Model.Horario</p>
+            }
+            @if (!string.IsNullOrWhiteSpace(Model.WhatsApp))
+            {
+                <a class="enlace-flecha" href="https://wa.me/@Model.WhatsApp" target="_blank" rel="noopener noreferrer">Consultar por WhatsApp <span class="flecha" aria-hidden="true"></span></a>
+            }
+            @if (ViewData["Portada"] is true)
+            {
+                <p><a class="enlace-flecha" asp-action="Recojo">Ver información de recojo <span class="flecha" aria-hidden="true"></span></a></p>
+            }
+        </div>
+    </div>
+    <section class="guia-recojo" aria-labelledby="guia-recojo-titulo">
+        <h3 id="guia-recojo-titulo">Cómo recoger mi pedido</h3>
+        <ol class="pasos-recojo">
+            <li><h4>Haz tu pedido</h4><p>Elige tus botellas o arma una caja y confirma en la cesta.</p></li>
+            <li><h4>Paga con Yape</h4><p>Consulta el importe y envía el comprobante desde tu pedido.</p></li>
+            <li><h4>Pasa por el local</h4><p>Cuando tu pedido figure listo, presenta el código del pedido y tu documento.</p></li>
+        </ol>
+    </section>
+</section>

@@ -2,22 +2,27 @@
 @{
     var personal = User.IsInRole(RolesTienda.Administrador) || User.IsInRole(RolesTienda.Empleado);
     var completa = ViewData["Catalogo"] is true;
-    var destino = completa ? "Coleccion" : "Index";
+
 }
 <section class="marco seccion coleccion @(completa ? "catalogo-completo" : "galeria")" id="coleccion" aria-labelledby="coleccion-titulo">
-    <div class="seccion-cabecera">
-        @if (completa) { <div><p class="coleccion-antetitulo">HECHOS PARA COMPARTIR</p><h1 id="coleccion-titulo">La colección.</h1><p class="coleccion-intro">Descubre nuestros licores y cremas artesanales de Chachapoyas.</p></div> }
+    <div class="seccion-cabecera" data-revelar>
+        @if (completa)
+        {
+            <h2 id="coleccion-titulo">Sabores@(Model.Categoria == null ? " de la colección" : "")</h2>
+        }
         else
         {
-            <div><p class="coleccion-antetitulo">LA COLECCIÓN · CHACHAWILLKA</p><h2 id="coleccion-titulo">Explora los sabores.</h2><p class="coleccion-intro">Encuentra tu favorito entre licores macerados y cremas artesanales.</p></div>
+            <div><h2 id="coleccion-titulo">Explora los sabores.</h2><p class="coleccion-intro">Encuentra tu favorito entre licores y cremas artesanales.</p></div>
             <a class="ver-coleccion" asp-action="Coleccion">Ver toda la colección <span class="flecha" aria-hidden="true"></span></a>
         }
     </div>
     <div class="barra-coleccion">
-        <nav class="filtros" aria-label="Filtrar colección">
-            <a asp-action="@destino" asp-fragment="coleccion" aria-current="@(Model.Categoria == null ? "true" : null)">Todos</a>
-            <a asp-action="@destino" asp-route-categoria="Licores" asp-fragment="coleccion" aria-current="@(Model.Categoria == "Licores" ? "true" : null)">Licores</a>
-            <a asp-action="@destino" asp-route-categoria="Cremas" asp-fragment="coleccion" aria-current="@(Model.Categoria == "Cremas" ? "true" : null)">Cremas</a>
+        <nav class="filtros" aria-label="Categorías de la colección">
+            <a asp-action="Coleccion" aria-current="@(completa && Model.Categoria == null ? "page" : null)">Todos</a>
+            @foreach (var categoria in Model.Categorias)
+            {
+                <a asp-action="Coleccion" asp-route-categoria="@categoria" aria-current="@(completa && Model.Categoria == categoria ? "page" : null)">@categoria <span class="flecha" aria-hidden="true"></span></a>
+            }
         </nav>
         @if (Model.Productos.Count > 0)
         {
@@ -36,7 +41,7 @@
         <p class="vacio">Por ahora no hay productos en esta colección.</p>
     }
     <p class="vacio" data-sin-resultados hidden>No encontramos ese sabor. Prueba con otro nombre o cambia de colección.</p>
-    <div class="productos">
+    <div class="productos" data-revelar="tarjetas">
         @foreach (var producto in Model.Productos)
         {
             <article class="producto">
@@ -61,7 +66,7 @@
                         <strong>S/ @producto.Precio.ToString("0.00", System.Globalization.CultureInfo.InvariantCulture)</strong>
                         @if (Model.Disponible && producto.Disponible > 0 && !personal)
                         {
-                            <form asp-controller="Cesta" asp-action="Agregar" method="post">
+                            <form asp-controller="Cesta" asp-action="Agregar" method="post" data-agregar-botella>
                                 <input type="hidden" name="id" value="@producto.Id_Producto" />
                                 <input type="hidden" name="categoria" value="@Model.Categoria" />
                                 <button type="submit" class="boton-redondo" aria-label="Añadir @producto.Nombre a la cesta" title="Añadir a la cesta">+</button>
