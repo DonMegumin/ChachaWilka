@@ -1,19 +1,23 @@
-const movimientoReducido = matchMedia("(prefers-reduced-motion: reduce)");
-
-if ("IntersectionObserver" in window && !movimientoReducido.matches) {
-    const revelar = new IntersectionObserver((entradas, observador) => {
+function observarMovimiento(principal, signal) {
+    if (!("IntersectionObserver" in window)) return;
+    const observador = new IntersectionObserver(entradas => {
         for (const entrada of entradas) {
             if (!entrada.isIntersecting) continue;
             observador.unobserve(entrada.target);
-            if (movimientoReducido.matches) continue;
-            entrada.target.animate(
-                [{ opacity: .45, transform: "translateY(20px)" }, { opacity: 1, transform: "none" }],
-                { duration: 540, easing: "cubic-bezier(.22,1,.36,1)" }
-            );
+            const elemento = entrada.target;
+            if (document.documentElement.dataset.movimiento !== "completo") continue;
+            const tarjetas = elemento.dataset.revelar === "tarjetas";
+            const objetivos = tarjetas ? [...elemento.children].filter(hijo => !hijo.hidden).slice(0, 4) : [elemento];
+            objetivos.forEach((objetivo, indice) => {
+                objetivo.animate(
+                    [{ opacity: .15, transform: "translateY(36px)" }, { opacity: 1, transform: "none" }],
+                    { duration: tarjetas ? 740 : 650, delay: [0, 65, 120, 165][indice], fill: "backwards", easing: "cubic-bezier(.22,1,.36,1)" }
+                );
+            });
         }
-    }, { threshold: .16 });
-
-    for (const elemento of document.querySelectorAll("[data-revelar]")) {
-        if (elemento.getBoundingClientRect().top >= innerHeight) revelar.observe(elemento);
+    }, { rootMargin: "0px 0px -6% 0px" });
+    for (const elemento of principal.querySelectorAll("[data-revelar]")) {
+        if (elemento.getBoundingClientRect().top >= innerHeight) observador.observe(elemento);
     }
+    signal.addEventListener("abort", () => observador.disconnect(), { once: true });
 }

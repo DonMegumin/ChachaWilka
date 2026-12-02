@@ -5,7 +5,7 @@
 
 }
 <section class="marco seccion coleccion @(completa ? "catalogo-completo" : "galeria")" id="coleccion" aria-labelledby="coleccion-titulo">
-    <div class="seccion-cabecera">
+    <div class="seccion-cabecera" data-revelar>
         @if (completa)
         {
             <h2 id="coleccion-titulo">Sabores@(Model.Categoria == null ? " de la colección" : "")</h2>
@@ -41,7 +41,7 @@
         <p class="vacio">Por ahora no hay productos en esta colección.</p>
     }
     <p class="vacio" data-sin-resultados hidden>No encontramos ese sabor. Prueba con otro nombre o cambia de colección.</p>
-    <div class="productos">
+    <div class="productos" data-revelar="tarjetas">
         @foreach (var producto in Model.Productos)
         {
             <article class="producto">

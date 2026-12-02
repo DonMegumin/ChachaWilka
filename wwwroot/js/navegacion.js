@@ -1,0 +1,175 @@
+(() => {
+    const raiz = document.documentElement;
+    const cabecera = document.querySelector(".cabecera");
+    const aviso = document.querySelector("[data-estado-navegacion]");
+    let principal = document.getElementById("contenido");
+    let cicloVista;
+    let solicitud;
+    let entradaAnimada;
+    let paginaVisible = new URL(location.href);
+    let entradaVisible;
+    let secuencia = 0;
+    const memoria = new Map();
+
+    function iniciarVista() {
+        cicloVista?.abort();
+        cicloVista = new AbortController();
+        const { signal } = cicloVista;
+        const caja = principal.querySelector("[data-combo]");
+        const confirmar = principal.querySelector("[data-enviar]");
+        const coleccion = principal.querySelector(".coleccion");
+        const escena = principal.querySelector("[data-escena]");
+        if (caja) iniciarCaja(caja, signal);
+        if (confirmar) iniciarConfirmacion(confirmar, signal);
+        if (coleccion) iniciarColeccion(principal, coleccion, signal);
+        if (escena) iniciarEscena(escena);
+        observarMovimiento(principal, signal);
+    }
+    iniciarVista();
+
+    if (!document.body.dataset.vistaLocal) return;
+    const claveEntrada = () => crypto.randomUUID?.() ?? String(++secuencia);
+    entradaVisible = history.state?.chachaEntrada || claveEntrada();
+    history.replaceState({ ...history.state, chachaEntrada: entradaVisible }, "");
+    history.scrollRestoration = "manual";
+    const rutas = /^\/(?:home(?:\/(?:index|coleccion|cajas|recojo|privacy))?|cesta(?:\/(?:index|combo))?|login\/(?:login|registro|cuenta)|pedidos(?:\/index|\/detalle\/\d+)?)?\/?$/i;
+
+    function pertenece(url) {
+        return url.origin === location.origin && rutas.test(url.pathname) && !url.searchParams.has("soloColeccion");
+    }
+
+    function recordarVista() {
+        memoria.set(entradaVisible, {
+            y: scrollY,
+            busqueda: principal.querySelector("[data-busqueda] input")?.value,
+            escena: principal.querySelector("[data-escena]")?.dataset.saborActual,
+            caja: Array.from(principal.querySelectorAll("[data-combo] select[name=seleccion]"), select => select.value)
+        });
+        if (memoria.size > 48) memoria.delete(memoria.keys().next().value);
+    }
+
+    function restaurarVista(dato) {
+        if (!dato) return;
+        const campo = principal.querySelector("[data-busqueda] input");
+        if (campo && dato.busqueda) campo.value = dato.busqueda;
+        const escena = principal.querySelector("[data-escena]");
+        if (escena && dato.escena) escena.dataset.saborActual = dato.escena;
+        principal.querySelectorAll("[data-combo] select[name=seleccion]").forEach((select, indice) => {
+            if (Array.from(select.options).some(opcion => opcion.value === dato.caja[indice])) select.value = dato.caja[indice];
+        });
+    }
+
+    function desplazar(destino, dato, behavior = "instant") {
+        if (dato) {
+            scrollTo({ top: dato.y, behavior: "instant" });
+            return;
+        }
+        let ancla;
+        try { ancla = document.getElementById(decodeURIComponent(destino.hash.slice(1))); } catch { }
+        if (ancla) ancla.scrollIntoView({ behavior });
+        else scrollTo({ top: 0, behavior });
+    }
+
+    async function cambiar(destino, historial) {
+        solicitud?.abort();
+        entradaAnimada?.cancel();
+        document.dispatchEvent(new Event("navegacion:inicio"));
+        const peticion = new AbortController();
+        solicitud = peticion;
+        cabecera.classList.add("navegando");
+        try {
+            const respuesta = await fetch(destino, { signal: peticion.signal, cache: "no-store" });
+            if (!respuesta.ok || respuesta.redirected || !respuesta.headers.get("content-type")?.includes("text/html")) throw new Error();
+            const pagina = new DOMParser().parseFromString(await respuesta.text(), "text/html");
+            const nueva = pagina.getElementById("contenido");
+            if (!nueva || pagina.body.dataset.vistaLocal !== document.body.dataset.vistaLocal) throw new Error();
+            if (peticion.signal.aborted) return;
+
+            recordarVista();
+            const dato = historial ? memoria.get(historial) : null;
+            entradaVisible = historial || claveEntrada();
+            if (!historial) history.pushState({ chachaEntrada: entradaVisible }, "", destino);
+            else if (!history.state?.chachaEntrada) history.replaceState({ ...history.state, chachaEntrada: entradaVisible }, "");
+            paginaVisible = destino;
+            document.title = pagina.title;
+            document.body.className = pagina.body.className;
+            principal.querySelector("dialog[open]")?.close();
+            document.querySelector("[data-bolsa][open]")?.close();
+            principal.replaceWith(nueva);
+            principal = nueva;
+            for (const [indice, enlace] of Array.from(cabecera.querySelectorAll(".navegacion a")).entries()) {
+                const actual = pagina.querySelectorAll(".navegacion a")[indice]?.getAttribute("aria-current");
+                if (actual) enlace.setAttribute("aria-current", actual);
+                else enlace.removeAttribute("aria-current");
+            }
+            const cantidad = pagina.querySelector(".cesta-nav span")?.textContent;
+            if (cantidad !== undefined) cabecera.querySelector(".cesta-nav span").textContent = cantidad;
+            restaurarVista(dato);
+            principal.focus({ preventScroll: true });
+            desplazar(destino, dato);
+            iniciarVista();
+            aviso.textContent = pagina.title;
+            const completo = raiz.dataset.movimiento === "completo";
+            entradaAnimada = principal.animate(
+                [{ opacity: completo ? .25 : .65, transform: completo ? "translateX(22px)" : "none" }, { opacity: 1, transform: "none" }],
+                { duration: completo ? 460 : 180, easing: "cubic-bezier(.22,1,.36,1)" }
+            );
+        } catch {
+            if (!peticion.signal.aborted) {
+                if (historial) location.replace(destino);
+                else location.assign(destino);
+            }
+        } finally {
+            if (solicitud === peticion) {
+                solicitud = null;
+                cabecera.classList.remove("navegando");
+            }
+        }
+    }
+
+    document.addEventListener("click", evento => {
+        const enlace = evento.target.closest("a[href]");
+        if (!enlace || evento.defaultPrevented || evento.button !== 0 || evento.metaKey || evento.ctrlKey ||
+            evento.shiftKey || evento.altKey || enlace.matches(".skip, [download]") || (enlace.target && enlace.target !== "_self")) return;
+        const destino = new URL(enlace.href);
+        if (!pertenece(destino)) return;
+        if (destino.pathname === paginaVisible.pathname && destino.search === paginaVisible.search) {
+            if (destino.hash) {
+                evento.preventDefault();
+                solicitud?.abort();
+                if (destino.href !== location.href) {
+                    recordarVista();
+                    entradaVisible = claveEntrada();
+                    history.pushState({ chachaEntrada: entradaVisible }, "", destino);
+                }
+                paginaVisible = destino;
+                desplazar(destino, null, raiz.dataset.movimiento === "completo" ? "smooth" : "instant");
+                return;
+            }
+            if (destino.href === location.href && !solicitud) {
+                evento.preventDefault();
+                scrollTo({ top: 0, behavior: raiz.dataset.movimiento === "completo" ? "smooth" : "instant" });
+                return;
+            }
+        }
+        evento.preventDefault();
+        cambiar(destino, null);
+    });
+
+    window.addEventListener("popstate", evento => {
+        const destino = new URL(location.href);
+        if (destino.pathname === paginaVisible.pathname && destino.search === paginaVisible.search) {
+            solicitud?.abort();
+            const entrada = evento.state?.chachaEntrada || claveEntrada();
+            if (entrada !== entradaVisible) {
+                recordarVista();
+                entradaVisible = entrada;
+            }
+            paginaVisible = destino;
+            desplazar(destino, memoria.get(entrada));
+            return;
+        }
+        if (!pertenece(destino)) return;
+        cambiar(destino, evento.state?.chachaEntrada || claveEntrada());
+    });
+})();

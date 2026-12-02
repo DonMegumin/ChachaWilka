@@ -12,7 +12,7 @@
                 <img src="@Url.Content($"~/images/chachawillka/escena-{sabor.Foto}.webp")" fetchpriority="@(primera ? "high" : "low")" width="1536" height="1024" alt="Botella ChachaWillka de @sabor.Nombre con sus ingredientes" />
             </picture>
             <div class="escena-copy">
-                <h2>@sabor.Inicio <em>@sabor.Final</em></h2>
+                <h2><span class="escena-linea"><span>@sabor.Inicio</span></span> <em class="escena-linea"><span>@sabor.Final</span></em></h2>
                 <p>@sabor.Descripcion</p>
                 <div class="escena-acciones">
                     <a class="boton boton-lima" asp-action="Coleccion" asp-route-categoria="@sabor.Tipo">Explorar @sabor.Tipo.ToLowerInvariant() <span class="flecha" aria-hidden="true"></span></a>
@@ -22,7 +22,7 @@
         </article>
     }
     <div class="escena-selector" aria-label="Cambiar sabor de portada" hidden>
-        <button type="button" aria-pressed="true" data-escena-indice="0"><i></i>Aguaymanto</button>
-        <button type="button" aria-pressed="false" data-escena-indice="1"><i></i>Café</button>
+        <button type="button" aria-pressed="true" data-escena-indice="0"><img src="~/images/chachawillka/licor-aguaymanto.jpg" width="64" height="64" alt="" /><span>Aguaymanto</span></button>
+        <button type="button" aria-pressed="false" data-escena-indice="1"><img src="~/images/chachawillka/crema-cafe.jpg" width="64" height="64" alt="" /><span>Café</span></button>
     </div>
 </section>

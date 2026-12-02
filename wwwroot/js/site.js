@@ -28,8 +28,7 @@ document.addEventListener("keydown", evento => {
     }
 });
 
-const caja = document.querySelector("[data-combo]");
-if (caja) {
+function iniciarCaja(caja, signal) {
     const selectores = [...caja.querySelectorAll("select[name=seleccion]")];
     const progreso = caja.querySelector("[data-progreso]");
     const avanceCaja = caja.querySelector("[data-avance-caja]");
@@ -107,11 +106,10 @@ if (caja) {
     progreso.hidden = false;
     avanceCaja.hidden = false;
     caja.classList.add("configurador-interactivo");
-    window.addEventListener("pageshow", actualizarCaja);
+    window.addEventListener("pageshow", actualizarCaja, { signal });
 }
 
-const botonConfirmar = document.querySelector("[data-enviar]");
-if (botonConfirmar) {
+function iniciarConfirmacion(botonConfirmar, signal) {
     const textoInicial = botonConfirmar.textContent;
     botonConfirmar.form.addEventListener("submit", () => {
         botonConfirmar.textContent = botonConfirmar.dataset.enviar;
@@ -122,7 +120,7 @@ if (botonConfirmar) {
             botonConfirmar.disabled = false;
             botonConfirmar.textContent = textoInicial;
         }
-    });
+    }, { signal });
 }
 
 // El enlace y los formularios conservan su navegación normal sin JavaScript.
@@ -146,7 +144,14 @@ if (bolsa && enlaceBolsa && typeof bolsa.showModal === "function") {
         const resumen = doc.querySelector("[data-total-botellas]");
         if (!resumen) throw new Error("Resumen no disponible");
         contenido.replaceChildren(resumen);
-        enlaceBolsa.querySelector("span").textContent = resumen.dataset.totalBotellas;
+        const contador = enlaceBolsa.querySelector("span");
+        if (contador.textContent !== resumen.dataset.totalBotellas) {
+            contador.textContent = resumen.dataset.totalBotellas;
+            if (document.documentElement.dataset.movimiento === "completo")
+                contador.animate([{ transform: "scale(.84)" }, { transform: "scale(1.18)", offset: .45 }, { transform: "scale(1)" }], {
+                    duration: 300, easing: "cubic-bezier(.22,1,.36,1)"
+                });
+        }
         aviso.textContent = mensaje;
     }
     enlaceBolsa.addEventListener("click", async evento => {

@@ -12,7 +12,7 @@
             <h2 id="cajas-titulo">Arma <em>tu caja.</em></h2>
             @if (ViewData["Portada"] is true) { <a class="enlace-flecha" asp-controller="Home" asp-action="Cajas">Ver las cajas <span class="flecha" aria-hidden="true"></span></a> }
         </div>
-        <div class="cajas-lista" data-revelar>
+        <div class="cajas-lista" data-revelar="tarjetas">
             @if (cajas.Length == 0)
             {
                 <p>Por el momento no hay cajas disponibles.</p>

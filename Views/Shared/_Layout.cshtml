@@ -9,6 +9,7 @@
     var escaparate = portada || catalogo || ViewData["Escaparate"] is true;
     var controlador = ViewContext.RouteData.Values["controller"]?.ToString();
     var areaAdmin = User.IsInRole(RolesTienda.Administrador) && (controlador is "Administracion" or "Operacion" or "Pedidos");
+    var vistaLocal = !personal && !IsSectionDefined("Scripts") && (controlador is "Home" or "Cesta" or "Pedidos" or "Login");
 }
 <!DOCTYPE html>
 <html lang="es-PE" data-type="@(portada ? "product" : null)">
@@ -21,21 +22,22 @@
     <title>@ViewData["Title"] — ChachaWillka</title>
     <link rel="icon" type="image/jpeg" href="~/images/chachawillka/instagram-perfil.jpg" />
     <link rel="stylesheet" href="~/css/site.css" asp-append-version="true" />
-    @if (escaparate)
+    @if (escaparate || vistaLocal)
     {
         <meta name="page-type" content="product" />
         <meta name="site-kind" content="other" />
         <link rel="stylesheet" href="~/css/escaparate.css" asp-append-version="true" />
     }
-    @if (portada || catalogo)
+    @if (escaparate || vistaLocal)
     {
         <script src="~/js/escaparate.js" asp-append-version="true" defer></script>
     }
     <link rel="stylesheet" href="~/css/tema.css" asp-append-version="true" />
     <script src="~/js/site.js" asp-append-version="true" defer></script>
     <script src="~/js/movimiento.js" asp-append-version="true" defer></script>
+    <script src="~/js/navegacion.js" asp-append-version="true" defer></script>
 </head>
-<body class="@(portada ? "es-portada" : "") @(personal && !portada ? "es-personal" : "")">
+<body class="@(portada ? "es-portada" : "") @(personal && !portada ? "es-personal" : "")" data-vista-local="@(vistaLocal ? (User.Identity?.IsAuthenticated == true ? "cuenta" : "visitante") : null)">
     <a class="skip" href="#contenido">Saltar al contenido</a>
     <header class="cabecera">
         <div class="marco cabecera-interior">
@@ -44,7 +46,7 @@
                 <a asp-controller="Home" asp-action="Coleccion" aria-current="@(catalogo ? "page" : null)">Colección</a>
                 @if (!personal)
                 {
-                    <a class="nav-cajas" asp-controller="Home" asp-action="Cajas" aria-current="@(controlador == "Home" && accion == "Cajas" ? "page" : null)">Cajas</a>
+                    <a class="nav-cajas" asp-controller="Home" asp-action="Cajas" aria-current="@((controlador, accion) is ("Home", "Cajas") or ("Cesta", "Combo") ? "page" : null)">Cajas</a>
                     <a asp-controller="Home" asp-action="Recojo" aria-current="@(controlador == "Home" && accion == "Recojo" ? "page" : null)">Recojo</a>
                 }
                 @if (User.IsInRole(RolesTienda.Administrador))
@@ -61,11 +63,7 @@
                 }
             </nav>
             <div class="cuenta-nav">
-                <button type="button" class="tema-control" data-tema aria-pressed="false">
-                    <svg class="tema-luna" aria-hidden="true" viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.7"><path d="M20.8 14A9 9 0 0 1 10 3.2 9 9 0 1 0 20.8 14Z" /></svg>
-                    <svg class="tema-sol" aria-hidden="true" viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.7"><circle cx="12" cy="12" r="4" /><path d="M12 2v3m0 14v3M2 12h3m14 0h3M4.9 4.9 7 7m10 10 2.1 2.1m0-14.2L17 7M7 17l-2.1 2.1" /></svg>
-                    <span data-tema-texto>Modo oscuro</span>
-                </button>
+                <partial name="_Apariencia" />
                 <button type="button" class="menu-movil" aria-expanded="false" aria-controls="menu-principal" hidden>Menú</button>
                 @if (User.Identity?.IsAuthenticated == true)
                 {
@@ -83,6 +81,7 @@
             </div>
         </div>
     </header>
+    <p class="solo-lectura" role="status" data-estado-navegacion></p>
     @if (personal && !areaAdmin && !portada && !catalogo)
     {
         <nav class="nav-personal" aria-label="Área de personal"><div class="marco">
@@ -96,7 +95,7 @@
             <a asp-controller="Operacion" asp-action="Index">Pedidos del local</a>
         </div></nav>
     }
-    <main id="contenido" class="@(areaAdmin ? "area-admin" : null)">
+    <main id="contenido" tabindex="-1" class="@(areaAdmin ? "area-admin" : null)">
         @if (areaAdmin) { <partial name="_AdminNav" /> }
         <div class="@(areaAdmin ? "area-admin-contenido" : null)">
         @if (TempData["Aviso"] is string aviso)
