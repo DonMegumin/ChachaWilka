@@ -48,7 +48,6 @@
 .detalle-categoria { font-size: .67rem; color: #546749; letter-spacing: .11em; }
 .producto-acciones { border-top: 1px solid var(--line); margin-top: auto; padding-top: .75rem; }
 .producto-texto > h3 + p { margin-bottom: .55rem; }
-.boton-redondo { border: 0; background: var(--pale); }
 .controles-galeria { display: flex; justify-content: flex-end; gap: .5rem; }
 .controles-galeria button,.cerrar-ficha,.cerrar-capa { display: grid; place-items: center; width: 42px; height: 42px; padding: 0; border: 0; border-radius: 50%; background: var(--pale); color: var(--ink); }
 .controles-galeria button:first-child .flecha { transform: rotate(180deg); }
@@ -131,8 +130,6 @@
 .coleccion .producto-texto { gap: .5rem; }
 .coleccion .detalle-categoria { color: #9a492f; }
 .coleccion .producto-acciones strong { color: #984329; font-size: 1rem; }
-.coleccion .boton-redondo { background: #eed6ba; color: #573321; }
-.coleccion .boton-redondo:hover { background: #a34e30; color: #fff; }
 .guia-recojo h3 { font-size: 1.2rem; font-weight: 650; }
 .guia-recojo .pasos-recojo { margin-top: 1.2rem; }
 html[data-movimiento="completo"] {
@@ -143,7 +140,6 @@ html[data-movimiento="completo"] {
     .historia-marca a:hover { color: #fff; }
 }
 html[data-tema="oscuro"] .coleccion .coleccion-antetitulo, html[data-tema="oscuro"] .coleccion .detalle-categoria, html[data-tema="oscuro"] .coleccion .producto-acciones strong { color: #f0c18c; }
-html[data-tema="oscuro"] .coleccion .boton-redondo { background: #475c45; color: #fff; }
 @media (max-width: 680px) { .historia-marca-interior { grid-template-columns: 1fr; gap: 1.2rem; } .historia-marca h2 { max-width: none; } .coleccion .seccion-cabecera { align-items: flex-start; flex-wrap: wrap; } }
 
 /* Escenas de entrada para las páginas de la tienda */
