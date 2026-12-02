@@ -77,8 +77,8 @@ form { margin: 0; }
 .detalle-categoria { font-size: .7rem; font-weight: 700; text-transform: uppercase; color: #755140; letter-spacing: .12em; }
 .producto-texto > p:not(.detalle-categoria) { font-size: .92rem; }
 .producto-acciones { display: flex; justify-content: space-between; align-items: center; min-height: 44px; gap: .75rem; padding-top: .38rem; margin-top: auto; }
-.boton-redondo { width: 44px; height: 44px; border: 1px solid #a28e73; border-radius: 100%; background: transparent; font-weight: 500; font-size: 1.45rem; line-height: 1; transition: background-color .2s, color .2s, border-color .2s, rotate .2s; }
-.boton-redondo:hover, .boton-redondo:focus-visible { rotate: 8deg; background: var(--wine); color: var(--cream); border-color: var(--wine); }
+.producto-acciones { flex-wrap: wrap; }
+.boton.boton-agregar-botella { max-width: 100%; padding-inline: .75rem; }
 .stock { color: var(--muted); font-size: .79rem; }
 .cajas { background: #452830; color: var(--cream); }
 .cajas .seccion-cabecera p { color: #e6d6c5; }

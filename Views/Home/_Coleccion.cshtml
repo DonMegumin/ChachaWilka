@@ -69,7 +69,7 @@
                             <form asp-controller="Cesta" asp-action="Agregar" method="post" data-agregar-botella>
                                 <input type="hidden" name="id" value="@producto.Id_Producto" />
                                 <input type="hidden" name="categoria" value="@Model.Categoria" />
-                                <button type="submit" class="boton-redondo" aria-label="Añadir @producto.Nombre a la cesta" title="Añadir a la cesta">+</button>
+                                <button type="submit" class="boton boton-secundario boton-agregar-botella" aria-label="Añadir a la cesta: @producto.Nombre">Añadir a la cesta</button>
                             </form>
                         }
                         else if (Model.Disponible && producto.Disponible <= 0)
