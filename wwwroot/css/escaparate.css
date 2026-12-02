@@ -22,11 +22,14 @@
 .escena-selector [aria-pressed=true] { background: #fcf6e9; color: var(--ink); }
 .seccion { padding-block: clamp(3rem,5.35vw,6rem); }
 .coleccion h1,.coleccion h2,.cajas h2,.visita h2 { font-weight: 550; font-size: clamp(2.2rem,4.2vw,4.6rem); letter-spacing: -.055em; }
-.coleccion .seccion-cabecera { align-items: baseline; margin-bottom: 1.4rem; }
+.coleccion .seccion-cabecera { align-items: baseline; margin-bottom: 1.25rem; }
 .ver-coleccion { display: inline-flex; align-items: center; gap: .4rem; color: var(--wine); font-weight: 650; }
 .ver-coleccion:hover,.guia-recojo summary:hover { text-decoration: underline; text-underline-offset: .25em; }
 .barra-coleccion { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: .75rem; margin-bottom: 1rem; }
-.filtros { background: var(--pale); border: 0; padding: 4px; }
+.filtros { flex-wrap: wrap; max-width: 100%; background: transparent; border: 0; padding: 0; gap: .5rem; }
+.filtros a { display: inline-flex; align-items: center; gap: .55rem; min-height: 42px; border: 1px solid var(--line); background: var(--white); white-space: normal; overflow-wrap: anywhere; }
+.filtros a[aria-current] { border-color: transparent; }
+.filtros .flecha { scale: .7; }
 .buscar-sabores { position: relative; width: min(100%,16rem); }
 .buscar-sabores::before,.buscar-sabores::after { position: absolute; content: ""; pointer-events: none; }
 .buscar-sabores::before { width: .8rem; height: .8rem; border: 1.7px solid var(--muted); border-radius: 50%; top: .82rem; left: 1rem; }
@@ -52,7 +55,6 @@
 .controles-galeria button,.cerrar-ficha,.cerrar-capa { display: grid; place-items: center; width: 42px; height: 42px; padding: 0; border: 0; border-radius: 50%; background: var(--pale); color: var(--ink); }
 .controles-galeria button:first-child .flecha { transform: rotate(180deg); }
 .controles-galeria button:disabled { opacity: .4; cursor: default; }
-.coleccion[aria-busy=true] .productos { opacity: .55; }
 .ficha { width: min(800px,calc(100% - 2rem)); max-width: none; padding: 0; border: 0; border-radius: 26px; color: var(--ink); background: var(--cream); box-shadow: var(--sombra); max-height: 87dvh; }
 .ficha-interior { position: relative; display: grid; grid-template-columns: 1.05fr 1fr; }
 .ficha-foto { display: grid; min-height: 340px; background: var(--paper); }
@@ -84,7 +86,7 @@
 .pasos-recojo { margin: 1.5rem 0 0; padding-left: 1.5rem; }
 .pasos-recojo li { padding: .55rem; }
 .pasos-recojo li::marker { font-weight: 700; color: var(--wine-light); }
-.pasos-recojo h3 { font-size: 1.1rem; margin-bottom: .22rem; }
+.pasos-recojo h4 { font-size: 1.1rem; margin: 0 0 .22rem; }
 @media (hover:hover) and (pointer:fine) {
     .producto:hover .producto-foto img { transform: scale(1.045); }
 }
@@ -94,9 +96,6 @@
     .escena-slide.actual .escena-copy > * { animation: subir-escena .7s var(--asentar) backwards; }
     .escena-slide.actual .escena-copy p { animation-delay: 75ms; }
     .escena-slide.actual .escena-acciones { animation-delay: 125ms; }
-    .momento-visible .caja { animation: subir-escena .65s var(--asentar) backwards; }
-    .momento-visible .caja + .caja { animation-delay: 80ms; }
-    .coleccion.actualizada .producto { animation: subir-escena .32s var(--asentar) backwards; }
     @keyframes subir-escena { from { opacity: 0; transform: translateY(18px); } }
     @keyframes revelar-foto { from { transform: scale(1.055); } }
 }
@@ -158,3 +157,60 @@
 html[data-tema="oscuro"] .coleccion .coleccion-antetitulo, html[data-tema="oscuro"] .coleccion .detalle-categoria, html[data-tema="oscuro"] .coleccion .producto-acciones strong { color: #f0c18c; }
 html[data-tema="oscuro"] .coleccion .boton-redondo { background: #475c45; color: #fff; }
 @media (max-width: 680px) { .historia-marca-interior { grid-template-columns: 1fr; gap: 1.2rem; } .historia-marca h2 { max-width: none; } .coleccion .seccion-cabecera { align-items: flex-start; flex-wrap: wrap; } }
+
+/* Escenas de entrada para las páginas de la tienda */
+.capitulo {
+    --fondo-capitulo: #1d382e;
+    --foco-foto: 72% center;
+    position: relative;
+    isolation: isolate;
+    display: grid;
+    align-items: center;
+    width: min(calc(100% - 2rem), 1660px);
+    min-height: clamp(360px,44vw,590px);
+    margin-inline: auto;
+    overflow: hidden;
+    border-radius: 26px;
+    background: var(--fondo-capitulo);
+    color: #fff7e8;
+}
+.capitulo-licores { --fondo-capitulo: #102019; --foco-foto: 72% 14%; }
+.capitulo-cremas { --fondo-capitulo: #26130e; --foco-foto: 73% 42%; }
+.capitulo-cajas { --fondo-capitulo: #352419; --foco-foto: 50% center; }
+.capitulo-recojo { --fondo-capitulo: #192a23; --foco-foto: 55% center; }
+.capitulo-foto { position: absolute; inset: 0 0 0 auto; z-index: -2; width: 70%; height: 100%; object-fit: cover; object-position: var(--foco-foto); }
+.capitulo:has(.capitulo-foto)::after { content: ""; position: absolute; z-index: -1; inset: 0; background: linear-gradient(90deg,var(--fondo-capitulo) 27%, color-mix(in srgb,var(--fondo-capitulo) 92%,transparent) 38%, transparent 74%); }
+.capitulo-texto { width: min(58%,720px); padding: clamp(2.5rem,6vw,6rem); }
+.capitulo h1 { font-weight: 550; line-height: .99; font-size: clamp(3rem,6.4vw,6.45rem); overflow-wrap: anywhere; }
+.capitulo-texto p { margin-block: 1.25rem 1.6rem; max-width: 35ch; color: #fff2dc; font-size: clamp(1rem,1.4vw,1.16rem); }
+.capitulo-texto .flecha { rotate: 90deg; }
+.capitulo + .seccion { padding-top: clamp(2.5rem,4.6vw,4.8rem); }
+.capitulo + .cajas { margin-top: 1rem; }
+.capitulo + .cajas .seccion { padding-block: clamp(2.5rem,4.6vw,4.8rem); }
+.cajas-cabecera .enlace-flecha { color: #ffda9f; }
+.producto .abrir-ficha .flecha { transition: transform .22s var(--asentar); }
+.abrir-ficha:active .flecha { transform: rotate(-40deg) scale(.91); }
+.guia-recojo > h3 { font-size: 1.35rem; }
+@media (hover:hover) and (pointer:fine) {
+    .producto { transition: transform .26s var(--asentar), border-color .18s; }
+    .producto:hover { transform: translateY(-3px); border-color: var(--wine-light); }
+    .producto:hover .abrir-ficha .flecha { transform: rotate(-40deg) translateX(2px); }
+    .caja-foto { overflow: hidden; }
+    .caja-foto img { transition: transform .6s var(--asentar); }
+    .caja:hover img { transform: scale(1.03); }
+}
+@media (prefers-reduced-motion:no-preference) {
+    .capitulo-foto { animation: revelar-foto .95s var(--asentar) backwards; }
+    .capitulo-texto { animation: subir-escena .63s var(--asentar) backwards; }
+    .capitulo .boton:active .flecha { transform: translateX(3px); }
+}
+@media (max-width:680px) {
+    .capitulo { width: calc(100% - 1rem); min-height: 400px; align-items: end; border-radius: 21px; }
+    .capitulo-foto { width: 100%; height: 80%; object-position: var(--foco-foto); }
+    .capitulo:has(.capitulo-foto)::after { background: linear-gradient(0deg,var(--fondo-capitulo) 12%, color-mix(in srgb,var(--fondo-capitulo) 95%,transparent) 32%, transparent 80%); }
+    .capitulo-texto { width: 100%; padding: 11.5rem 1.35rem 1.6rem; }
+    .capitulo h1 { max-width: 12ch; font-size: clamp(2.5rem,10vw,4.4rem); }
+    .capitulo-texto p { margin-block: .7rem 1rem; }
+    .capitulo-licores .capitulo-foto,.capitulo-cremas .capitulo-foto { object-position: 84% 17%; }
+    .capitulo + .cajas { margin-top: .5rem; }
+}

@@ -1,53 +1,39 @@
 const ficha = document.querySelector("[data-ficha]");
 const admiteFicha = typeof ficha.showModal === "function";
 const resultado = document.querySelector("[data-resultado]");
-let coleccion = document.getElementById("coleccion");
-let solicitudActual;
-let categoriaMostrada = new URL(location.href).searchParams.get("categoria");
-let consulta = "";
-let anunciarBusqueda;
-let observarGaleria;
+const coleccion = document.getElementById("coleccion");
 
 function normalizar(texto) {
     return texto.toLowerCase().normalize("NFD").replace(/\p{M}/gu, "").trim();
 }
 
-function prepararColeccion() {
-    if (admiteFicha) {
-        for (const boton of coleccion.querySelectorAll("[data-abrir-ficha]")) boton.hidden = false;
-    }
-    const control = coleccion.querySelector("[data-busqueda]");
-    const productos = [...coleccion.querySelectorAll(".producto")];
+for (const boton of coleccion.querySelectorAll("[data-abrir-ficha]")) boton.hidden = !admiteFicha;
+const sincronizarGaleria = prepararGaleria();
+const control = coleccion.querySelector("[data-busqueda]");
+if (control) {
+    const campo = control.querySelector("input");
     const vacio = coleccion.querySelector("[data-sin-resultados]");
-    const sincronizarGaleria = prepararGaleria();
-    const aplicar = () => {
-        const terminos = normalizar(consulta).split(/\s+/);
+    const productos = Array.from(coleccion.querySelectorAll(".producto"), tarjeta => ({
+        tarjeta, texto: normalizar(tarjeta.querySelector(".producto-texto").textContent)
+    }));
+    let anunciarBusqueda;
+    control.hidden = false;
+    campo.addEventListener("input", () => {
+        const terminos = normalizar(campo.value).split(/\s+/);
         let visibles = 0;
-        for (const producto of productos) {
-            const texto = normalizar(producto.querySelector(".producto-texto").textContent);
-            producto.hidden = !terminos.every(termino => texto.includes(termino));
-            if (!producto.hidden) visibles++;
+        for (const { tarjeta, texto } of productos) {
+            tarjeta.hidden = !terminos.every(termino => texto.includes(termino));
+            if (!tarjeta.hidden) visibles++;
         }
-        vacio.hidden = visibles > 0 || productos.length === 0;
+        vacio.hidden = visibles > 0;
         sincronizarGaleria?.();
-        return visibles;
-    };
-    if (control) {
-        const campo = control.querySelector("input");
-        control.hidden = false;
-        campo.value = consulta;
-        campo.addEventListener("input", () => {
-            consulta = campo.value;
-            const visibles = aplicar();
-            clearTimeout(anunciarBusqueda);
-            anunciarBusqueda = setTimeout(() => {
-                resultado.textContent = visibles === 1 ? "1 sabor encontrado." : `${visibles} sabores encontrados.`;
-            }, 220);
-        });
-    }
-    return aplicar();
+        clearTimeout(anunciarBusqueda);
+        anunciarBusqueda = setTimeout(() => {
+            resultado.textContent = visibles === 1 ? "1 sabor encontrado." : `${visibles} sabores encontrados.`;
+        }, 180);
+    });
 }
-prepararColeccion();
+sincronizarGaleria?.();
 
 function abrirFicha(producto) {
     const foto = producto.querySelector(".producto-foto img, .marca-sola").cloneNode(true);
@@ -69,67 +55,10 @@ ficha.addEventListener("click", evento => {
     if (evento.target === ficha) ficha.close();
 });
 
-async function cargarColeccion(destino, agregarHistorial) {
-    solicitudActual?.abort();
-    const solicitud = new AbortController();
-    solicitudActual = solicitud;
-    coleccion.setAttribute("aria-busy", "true");
-    const pagina = new URL(destino);
-    pagina.searchParams.set("soloColeccion", "true");
-    try {
-        const respuesta = await fetch(pagina, { signal: solicitud.signal });
-        if (!respuesta.ok) throw new Error();
-        const html = await respuesta.text();
-        const nueva = new DOMParser().parseFromString(html, "text/html").getElementById("coleccion");
-        if (!nueva) throw new Error();
-        if (solicitud.signal.aborted) return;
-        clearTimeout(anunciarBusqueda);
-        observarGaleria?.disconnect();
-        coleccion.replaceWith(nueva);
-        nueva.classList.add("actualizada");
-        coleccion = nueva;
-        const visibles = prepararColeccion();
-        categoriaMostrada = destino.searchParams.get("categoria");
-        const filtroActivo = coleccion.querySelector(".filtros [aria-current]");
-        if (agregarHistorial) {
-            history.pushState(null, "", destino);
-            filtroActivo.focus({ preventScroll: true });
-        }
-        resultado.textContent = `${filtroActivo.textContent} · ${visibles} ${visibles === 1 ? "sabor" : "sabores"}.`;
-    } catch {
-        if (!solicitud.signal.aborted) location.assign(destino);
-    } finally {
-        if (solicitudActual === solicitud) {
-            solicitudActual = null;
-            coleccion.removeAttribute("aria-busy");
-        }
-    }
-}
-
 document.addEventListener("click", evento => {
     const abrir = evento.target.closest("[data-abrir-ficha]");
     if (abrir && admiteFicha) abrirFicha(abrir.closest(".producto"));
-    const filtro = evento.target.closest(".filtros a");
-    if (!filtro || evento.button !== 0 || evento.ctrlKey || evento.metaKey || evento.shiftKey || evento.altKey) return;
-    evento.preventDefault();
-    if (filtro.hasAttribute("aria-current") && !solicitudActual) return;
-    cargarColeccion(new URL(filtro.href), true);
 });
-window.addEventListener("popstate", () => {
-    solicitudActual?.abort();
-    const destino = new URL(location.href);
-    if (destino.searchParams.get("categoria") !== categoriaMostrada) cargarColeccion(destino, false);
-});
-
-const momento = document.querySelector("[data-momento-cajas]");
-if (momento && "IntersectionObserver" in window && !matchMedia("(prefers-reduced-motion: reduce)").matches) {
-    const observar = new IntersectionObserver((entradas, observador) => {
-        if (!entradas.some(entrada => entrada.isIntersecting)) return;
-        momento.classList.add("momento-visible");
-        observador.disconnect();
-    }, { threshold: .18 });
-    observar.observe(momento);
-}
 
 function prepararGaleria() {
     const controles = coleccion.querySelector(".controles-galeria");
@@ -153,8 +82,7 @@ function prepararGaleria() {
     });
     tira.addEventListener("scroll", sincronizar, { passive: true });
     if ("ResizeObserver" in window) {
-        observarGaleria = new ResizeObserver(sincronizar);
-        observarGaleria.observe(tira);
+        new ResizeObserver(sincronizar).observe(tira);
     }
     return sincronizar;
 }

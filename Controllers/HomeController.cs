@@ -17,26 +17,58 @@ public class HomeController(AppDbContext db, ILogger<HomeController> logger) : C
     public Task<IActionResult> Coleccion(string? categoria, bool soloColeccion = false) =>
         MostrarCatalogo(categoria, soloColeccion, true);
 
+    public async Task<IActionResult> Cajas()
+    {
+        var (ajustes, disponible) = await LeerAjustes();
+        return View((ajustes, disponible));
+    }
+
+    public async Task<IActionResult> Recojo()
+    {
+        var (ajustes, _) = await LeerAjustes();
+        return View(ajustes);
+    }
+
     private async Task<IActionResult> MostrarCatalogo(string? categoria, bool soloColeccion, bool completo)
     {
-        categoria = categoria is CatalogoMarca.Cremas or CatalogoMarca.Licores ? categoria : null;
         PortadaVM portada;
         try
         {
+            var categorias = await db.categorias.AsNoTracking().Where(c => c.Activa)
+                .Select(c => c.Nombre_Categoria).Distinct().OrderBy(nombre => nombre).ToListAsync();
+            var elegida = ResolverCategoria(categorias, categoria);
             var productos = db.productos.AsNoTracking().Include(p => p.Categorias).Where(p => p.Activo && p.Categorias.Activa);
-            if (categoria != null)
-                productos = productos.Where(p => p.Categorias.Nombre_Categoria == categoria);
-            portada = new PortadaVM(await productos.OrderBy(p => p.Id_Producto).ToListAsync(),
-                await db.Ajustes.AsNoTracking().SingleOrDefaultAsync() ?? new(), categoria, true);
+            if (elegida != null)
+                productos = productos.Where(p => p.Categorias.Nombre_Categoria == elegida);
+            portada = new PortadaVM(await productos.OrderBy(p => p.Id_Producto).ToListAsync(), categorias,
+                await db.Ajustes.AsNoTracking().SingleOrDefaultAsync() ?? new(), elegida, true);
         }
         catch (SqlException ex)
         {
             logger.LogWarning("Catálogo de consulta activo por falta de SQL Server ({Codigo}).", ex.Number);
-            var catalogo = CatalogoMarca.Productos().Where(p => categoria == null || p.Categoria == categoria).ToList();
-            portada = new PortadaVM(catalogo, new(), categoria, false);
+            string[] categorias = [CatalogoMarca.Licores, CatalogoMarca.Cremas];
+            var elegida = ResolverCategoria(categorias, categoria);
+            var catalogo = CatalogoMarca.Productos().Where(p => elegida == null || p.Categoria == elegida).ToList();
+            portada = new PortadaVM(catalogo, categorias, new(), elegida, false);
         }
         ViewData["Catalogo"] = completo;
         return soloColeccion ? PartialView("_Coleccion", portada) : View(completo ? "Coleccion" : "Index", portada);
+    }
+
+    private static string? ResolverCategoria(IEnumerable<string> categorias, string? solicitada) =>
+        categorias.FirstOrDefault(categoria => string.Equals(categoria, solicitada?.Trim(), StringComparison.OrdinalIgnoreCase));
+
+    private async Task<(AjustesTienda Ajustes, bool Disponible)> LeerAjustes()
+    {
+        try
+        {
+            return (await db.Ajustes.AsNoTracking().SingleOrDefaultAsync() ?? new(), true);
+        }
+        catch (SqlException ex)
+        {
+            logger.LogWarning("Mostrando los ajustes iniciales por falta de SQL Server ({Codigo}).", ex.Number);
+            return (new(), false);
+        }
     }
 
     public IActionResult Privacy() => View();

@@ -32,6 +32,7 @@ const caja = document.querySelector("[data-combo]");
 if (caja) {
     const selectores = [...caja.querySelectorAll("select[name=seleccion]")];
     const progreso = caja.querySelector("[data-progreso]");
+    const avanceCaja = caja.querySelector("[data-avance-caja]");
     const puedeRepetir = caja.dataset.repeticiones === "true";
     const bandeja = caja.querySelector("[data-bandeja]");
     const selectorSabores = caja.querySelector("[data-selector-sabores]");
@@ -75,6 +76,8 @@ if (caja) {
             }
         });
         botonAgregar.disabled = elegidos.length !== cantidad;
+        avanceCaja.value = elegidos.length;
+        caja.classList.toggle("caja-completa", !botonAgregar.disabled);
         progreso.textContent = elegidos.length === cantidad ? "Caja completa · 4 botellas" : `${elegidos.length} de ${cantidad} botellas`;
     }
 
@@ -94,7 +97,7 @@ if (caja) {
         const valor = selector.value;
         selector.value = "";
         actualizarCaja();
-        botones.find(boton => boton.dataset.elegir === valor)?.focus();
+        botones.find(boton => boton.dataset.elegir === valor)?.focus({ preventScroll: true });
     });
 
     actualizarCaja();
@@ -102,6 +105,8 @@ if (caja) {
     selectorSabores.hidden = false;
     bandeja.hidden = false;
     progreso.hidden = false;
+    avanceCaja.hidden = false;
+    caja.classList.add("configurador-interactivo");
     window.addEventListener("pageshow", actualizarCaja);
 }
 
@@ -133,6 +138,7 @@ if (bolsa && enlaceBolsa && typeof bolsa.showModal === "function") {
     function mostrarBolsa(mensaje) {
         aviso.textContent = mensaje;
         contenido.replaceChildren();
+        contenido.setAttribute("aria-busy", "true");
         if (!bolsa.open) bolsa.showModal();
     }
     function actualizarBolsa(html, mensaje) {
@@ -154,23 +160,30 @@ if (bolsa && enlaceBolsa && typeof bolsa.showModal === "function") {
         try {
             const respuesta = await fetch(enlaceBolsa.dataset.bolsaUrl, { signal: solicitud.signal, cache: "no-store" });
             if (!respuesta.ok) throw new Error();
-            actualizarBolsa(await respuesta.text(), "");
+            const html = await respuesta.text();
+            if (!solicitud.signal.aborted) actualizarBolsa(html, "");
         } catch {
             if (!solicitud.signal.aborted) aviso.textContent = "No pudimos cargar el resumen. Abre la página de la cesta para revisarla.";
+        } finally {
+            if (lectura === solicitud) {
+                contenido.removeAttribute("aria-busy");
+                lectura = undefined;
+            }
         }
     });
-    bolsa.addEventListener("close", () => lectura?.abort());
+    bolsa.addEventListener("close", () => { if (!bolsa.open) lectura?.abort(); });
     bolsa.addEventListener("click", evento => {
         const limites = bolsa.getBoundingClientRect();
         if (evento.target === bolsa && (evento.clientX < limites.left || evento.clientY < limites.top || evento.clientX > limites.right || evento.clientY > limites.bottom)) bolsa.close();
     });
     document.addEventListener("submit", async evento => {
         const form = evento.target;
-        if (!form.matches(".producto-acciones form")) return;
+        if (!form.matches("[data-agregar-botella]")) return;
         evento.preventDefault();
         if (enviando) return;
         enviando = true;
         lectura?.abort();
+        lectura = undefined;
         const datos = new FormData(form);
         datos.set("vistaRapida", "true");
         form.closest("dialog")?.close();
@@ -187,6 +200,7 @@ if (bolsa && enlaceBolsa && typeof bolsa.showModal === "function") {
             aviso.textContent = "Revisa tu cesta antes de volver a añadir la botella.";
         } finally {
             enviando = false;
+            contenido.removeAttribute("aria-busy");
         }
     });
 }

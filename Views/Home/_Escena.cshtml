@@ -16,7 +16,7 @@
                 <p>@sabor.Descripcion</p>
                 <div class="escena-acciones">
                     <a class="boton boton-lima" asp-action="Coleccion" asp-route-categoria="@sabor.Tipo">Explorar @sabor.Tipo.ToLowerInvariant() <span class="flecha" aria-hidden="true"></span></a>
-                    <a class="enlace-escena" href="#cajas">Ver cajas</a>
+                    <a class="enlace-escena" asp-action="Cajas">Ver cajas</a>
                 </div>
             </div>
         </article>

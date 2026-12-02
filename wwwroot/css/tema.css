@@ -14,3 +14,22 @@ html[data-tema="oscuro"] .es-personal tbody tr:hover { background: #31483a; }
 html[data-tema="oscuro"] .estado { color: #17251b; }
 html[data-tema="oscuro"] .validacion { color: #ffb5a4; }
 html[data-tema="oscuro"] .escena-selector [aria-pressed=true] { color: #162b23; }
+
+.tema-control { display: inline-flex; align-items: center; justify-content: center; gap: .35rem; }
+.tema-control svg { flex: none; }
+.tema-control[aria-pressed=false] .tema-sol,.tema-control[aria-pressed=true] .tema-luna { display: none; }
+@media (max-width:910px) {
+    .tema-control { width: 38px; height: 38px; padding: 0; }
+    .tema-control [data-tema-texto] { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+}
+@media (max-width:410px) {
+    .cabecera .cuenta-nav { gap: .35rem; }
+    .cabecera .marca { font-size: clamp(1.05rem,4.85vw,1.45rem); }
+    .cabecera .cuenta-nav:has(form) { justify-content: end; }
+}
+
+@media (max-width:365px) {
+    .cabecera.con-menu .cabecera-interior { grid-template-columns: minmax(0,1fr); gap: .25rem; }
+    .cabecera.con-menu .marca { justify-self: center; }
+    .cabecera.con-menu .cuenta-nav { grid-column: 1; grid-row: 2; justify-content: space-between; }
+}

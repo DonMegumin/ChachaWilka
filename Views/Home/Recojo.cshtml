@@ -1,0 +1,21 @@
+@model AjustesTienda
+@{
+    ViewData["Title"] = "Recojo en Chachapoyas";
+    ViewData["Escaparate"] = true;
+}
+<header class="capitulo capitulo-recojo">
+    <img class="capitulo-foto" src="~/images/chachawillka/combo-licores-4.jpg" alt="" fetchpriority="high" />
+    <div class="capitulo-texto">
+        <h1>Recojo en Chachapoyas.</h1>
+        <p>Haz tu pedido en la tienda y recógelo cuando figure listo.</p>
+        @if (User.IsInRole(RolesTienda.Cliente))
+        {
+            <a class="boton boton-lima" asp-controller="Pedidos" asp-action="Index">Ver mis pedidos <span class="flecha" aria-hidden="true"></span></a>
+        }
+        else
+        {
+            <a class="boton boton-lima" href="#recojo">Ver dirección y horario <span class="flecha" aria-hidden="true"></span></a>
+        }
+    </div>
+</header>
+<partial name="_Recojo" model="Model" />

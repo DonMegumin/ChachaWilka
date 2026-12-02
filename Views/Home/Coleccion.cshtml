@@ -1,7 +1,24 @@
 @model PortadaVM
 @{
-    ViewData["Title"] = "La colección";
+    ViewData["Title"] = Model.Categoria ?? "La colección";
     ViewData["Catalogo"] = true;
+    var (tema, titulo, bajada, foto) = Model.Categoria switch {
+        CatalogoMarca.Licores => ("licores", "Licores de Chachapoyas.", "Del aguaymanto a la menta, explora nuestros licores artesanales.", "escena-aguaymanto.webp"),
+        CatalogoMarca.Cremas => ("cremas", "Cremas de Chachapoyas.", "Café, lúcuma y otros sabores en una colección de textura cremosa.", "escena-cafe.webp"),
+        null => ("general", "La colección.", "Licores y cremas artesanales de Chachapoyas, por botella o en una caja de cuatro.", "combo-licores-2.jpg"),
+        _ => ("general", Model.Categoria, "Explora los sabores de esta colección.", Model.Productos.FirstOrDefault(p => !string.IsNullOrWhiteSpace(p.Imagen))?.Imagen)
+    };
 }
+<header class="capitulo capitulo-@tema">
+    @if (foto != null)
+    {
+        <img class="capitulo-foto" src="~/images/chachawillka/@foto" alt="" fetchpriority="high" />
+    }
+    <div class="capitulo-texto">
+        <h1>@titulo</h1>
+        <p>@bajada</p>
+        <a class="boton boton-lima" href="#coleccion">Ver sabores <span class="flecha" aria-hidden="true"></span></a>
+    </div>
+</header>
 <partial name="_Coleccion" model="Model" />
 <partial name="_Ficha" />

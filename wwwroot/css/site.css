@@ -462,8 +462,6 @@ dialog::backdrop { background: #09191099; }
 .cerrar-capa { display: grid; place-items: center; width: 42px; height: 42px; border: 0; background: var(--pale); color: var(--ink); border-radius: 50%; font-size: 1.55rem; }
 @media (prefers-reduced-motion:no-preference) {
     @view-transition { navigation: auto; }
-    ::view-transition-old(root) { animation-duration: .13s; }
-    ::view-transition-new(root) { animation-duration: .24s; }
     .bolsa,.ficha { opacity: 0; transition: opacity .23s, transform .32s var(--asentar), display .32s allow-discrete, overlay .32s allow-discrete; }
     .bolsa { transform: translateX(100%); }
     .ficha { transform: translateY(24px) scale(.97); }
@@ -643,4 +641,72 @@ dialog::backdrop { background: #09191099; }
 @media (max-width: 600px) {
     .area-admin { width: calc(100% - 1.5rem); }
     .cuentas-lista .seccion-cabecera { flex-wrap: wrap; align-items: start; }
+}
+
+.navegacion a[aria-current]::after { transform: scaleX(1); }
+.tema-control { min-height: 2rem; }
+.cerrar-capa,.cerrar-ficha,.controles-galeria button,.elegir-signo { transition: transform .18s var(--asentar), background-color .18s; }
+.cerrar-capa:active,.cerrar-ficha:active,.controles-galeria button:active { transform: scale(.94); }
+.elegido .elegir-signo { transform: scale(1.09); }
+.avance-caja { display: block; appearance: none; width: 100%; height: .3rem; margin-block: .5rem .8rem; overflow: hidden; border: 0; border-radius: 999px; background: var(--line); color: var(--wine-light); }
+.avance-caja::-webkit-progress-bar { background: var(--line); }
+.avance-caja::-webkit-progress-value { background: var(--wine-light); border-radius: inherit; }
+.avance-caja::-moz-progress-bar { background: var(--wine-light); border-radius: inherit; }
+.caja-completa .avance-caja { color: var(--wine); }
+.bolsa [data-bolsa-contenido][aria-busy=true] { min-height: 2.5rem; }
+@media (hover:hover) and (pointer:fine) {
+    .admin-menu nav a,.nav-personal a { transition: background-color .18s, color .18s; }
+    .admin-menu nav a:hover,.admin-menu nav a:focus-visible { background: var(--pale); color: var(--ink); }
+    .cerrar-capa:hover,.cerrar-ficha:hover,.controles-galeria button:hover:not(:disabled) { transform: scale(1.06); }
+}
+@media (prefers-reduced-motion:no-preference) {
+    .cabecera { view-transition-name: cabecera; }
+    ::view-transition { pointer-events: none; }
+    ::view-transition-group(cabecera) { animation-duration: .2s; }
+    ::view-transition-old(root) { animation: salir-pagina .18s ease both; }
+    ::view-transition-new(root) { animation: entrar-pagina .32s var(--asentar) both; }
+    @keyframes salir-pagina { to { opacity: 0; } }
+    @keyframes entrar-pagina { from { opacity: .4; transform: translateY(8px); } }
+    .tema-en-transicion body,.tema-en-transicion .cabecera,.tema-en-transicion .tema-control {
+        transition: background-color .2s, color .2s, border-color .2s;
+    }
+    .bolsa [data-total-botellas] { animation: entrar-pagina .25s var(--asentar); }
+    .ruta-pedido [aria-current=step] { animation: entrar-pagina .29s var(--asentar); }
+}
+@media (max-width:680px) {
+    .cabecera.con-menu .navegacion { position: absolute; top: calc(100% + .35rem); inset-inline: .75rem; margin: 0; }
+    .cabecera.con-menu.abierta .navegacion {
+        padding: .45rem;
+        color: var(--ink);
+        background: var(--white);
+        border: 1px solid var(--line);
+        border-radius: 16px;
+        box-shadow: var(--sombra);
+    }
+    .navegacion a[aria-current] { background: var(--pale); border-radius: 10px; }
+    .navegacion a::after { display: none; }
+    .configurador-interactivo .resumen-caja {
+        position: sticky;
+        top: auto;
+        bottom: .6rem;
+        z-index: 3;
+        padding: .75rem;
+        border-radius: 18px;
+        box-shadow: 0 10px 32px #112a2338;
+    }
+    .configurador-interactivo .resumen-caja h2 { font-size: 1.35rem; }
+    .configurador-interactivo .combo-progreso { margin-top: .15rem; }
+    .configurador-interactivo .avance-caja { margin-block: .35rem; }
+    .configurador-interactivo .bandeja { max-width: 250px; }
+    .configurador-interactivo .hueco { height: 48px; aspect-ratio: auto; }
+    .configurador-interactivo .resumen-caja .boton { min-height: 41px; margin-top: .45rem; }
+    .configurador-interactivo [data-elegir] { scroll-margin-bottom: 12rem; }
+}
+
+@media (prefers-reduced-motion:reduce) {
+    .escena-slide { transition: opacity .16s, visibility 0s .16s; transition-duration: .16s, 0s !important; }
+    .escena-slide.actual { transition-delay: 0s; }
+    .bolsa,.ficha { opacity: 0; transition: opacity .14s, display .14s allow-discrete, overlay .14s allow-discrete; transition-duration: .14s !important; }
+    .bolsa[open],.ficha[open] { opacity: 1; }
+    @starting-style { .bolsa[open],.ficha[open] { opacity: 0; } }
 }
