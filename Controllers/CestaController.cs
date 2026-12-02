@@ -73,6 +73,10 @@ public class CestaController(AppDbContext db, CarritoTienda carrito, PedidosTien
         if (producto is null || cantidad > producto.Disponible)
             return Aviso("Esa cantidad supera el stock disponible.", () => RedirectToAction(nameof(Index)));
         seleccion.Botellas[id] = cantidad;
+        var calculado = await carrito.CalcularAsync(seleccion);
+        if (calculado.Errores.Count > 0)
+            return Aviso(calculado.Errores[0], () => RedirectToAction(nameof(Index)));
+
         carrito.Guardar(HttpContext.Session, seleccion);
         return RedirectToAction(nameof(Index));
     }
