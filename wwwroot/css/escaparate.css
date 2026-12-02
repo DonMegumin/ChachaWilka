@@ -166,7 +166,9 @@ html[data-tema="oscuro"] .coleccion .boton-redondo { background: #475c45; color:
 .capitulo-cremas { --fondo-capitulo: #26130e; --foco-foto: 73% 42%; }
 .capitulo-cajas { --fondo-capitulo: #352419; --foco-foto: 50% center; }
 .capitulo-recojo { --fondo-capitulo: #192a23; --foco-foto: 55% center; }
+.capitulo-coleccion { --foco-foto: 54% 45%; }
 .capitulo-foto { position: absolute; inset: 0 0 0 auto; z-index: -2; width: 70%; height: 100%; object-fit: cover; object-position: var(--foco-foto); }
+.capitulo-coleccion .capitulo-foto { width: 78%; }
 .capitulo:has(.capitulo-foto)::after { content: ""; position: absolute; z-index: -1; inset: 0; background: linear-gradient(90deg,var(--fondo-capitulo) 27%, color-mix(in srgb,var(--fondo-capitulo) 92%,transparent) 38%, transparent 74%); }
 .capitulo-texto { width: min(58%,720px); padding: clamp(2.5rem,6vw,6rem); }
 .capitulo h1 { font-weight: 550; line-height: .99; font-size: clamp(3rem,6.4vw,6.45rem); overflow-wrap: anywhere; }
@@ -201,6 +203,8 @@ html[data-movimiento="completo"] {
     .capitulo-texto p { margin-block: .7rem 1rem; }
     .capitulo-licores .capitulo-foto,.capitulo-cremas .capitulo-foto { object-position: 84% 17%; }
     .capitulo + .cajas { margin-top: .5rem; }
+    .capitulo-coleccion .capitulo-foto { width: 100%; height: auto; }
+    .capitulo-coleccion .capitulo-texto { padding-top: clamp(11.5rem,53vw,20rem); }
 }
 
 @keyframes subir-escena { from { opacity: 0; transform: translateY(18px); } }

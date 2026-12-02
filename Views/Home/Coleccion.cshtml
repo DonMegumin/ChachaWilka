@@ -5,12 +5,19 @@
     var (tema, titulo, bajada, foto) = Model.Categoria switch {
         CatalogoMarca.Licores => ("licores", "Licores de Chachapoyas.", "Del aguaymanto a la menta, explora nuestros licores artesanales.", "escena-aguaymanto.webp"),
         CatalogoMarca.Cremas => ("cremas", "Cremas de Chachapoyas.", "Café, lúcuma y otros sabores en una colección de textura cremosa.", "escena-cafe.webp"),
-        null => ("general", "La colección.", "Licores y cremas artesanales de Chachapoyas, por botella o en una caja de cuatro.", "combo-licores-2.jpg"),
+        null => ("coleccion", "La colección.", "Licores y cremas artesanales de Chachapoyas, por botella o en una caja de cuatro.", "coleccion-1536.webp"),
         _ => ("general", Model.Categoria, "Explora los sabores de esta colección.", Model.Productos.FirstOrDefault(p => !string.IsNullOrWhiteSpace(p.Imagen))?.Imagen)
     };
 }
 <header class="capitulo capitulo-@tema">
-    @if (foto != null)
+    @if (Model.Categoria == null)
+    {
+        <img class="capitulo-foto" src="~/images/chachawillka/@foto"
+             srcset="@Url.Content("~/images/chachawillka/coleccion-768.webp") 768w, @Url.Content("~/images/chachawillka/coleccion-1536.webp") 1536w"
+             sizes="(max-width: 680px) calc(100vw - 1rem), (max-width: 1700px) 78vw, 1295px"
+             width="1536" height="1024" alt="" fetchpriority="high" />
+    }
+    else if (foto != null)
     {
         <img class="capitulo-foto" src="~/images/chachawillka/@foto" alt="" fetchpriority="high" />
     }

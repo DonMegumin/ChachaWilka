@@ -162,6 +162,7 @@ if (bolsa && enlaceBolsa && typeof bolsa.showModal === "function") {
         const solicitud = new AbortController();
         lectura = solicitud;
         mostrarBolsa("Consultando tu cesta…");
+        const terminarCarga = cargaPagina.iniciar("Consultando tu cesta…");
         try {
             const respuesta = await fetch(enlaceBolsa.dataset.bolsaUrl, { signal: solicitud.signal, cache: "no-store" });
             if (!respuesta.ok) throw new Error();
@@ -170,6 +171,7 @@ if (bolsa && enlaceBolsa && typeof bolsa.showModal === "function") {
         } catch {
             if (!solicitud.signal.aborted) aviso.textContent = "No pudimos cargar el resumen. Abre la página de la cesta para revisarla.";
         } finally {
+            terminarCarga();
             if (lectura === solicitud) {
                 contenido.removeAttribute("aria-busy");
                 lectura = undefined;
@@ -193,6 +195,7 @@ if (bolsa && enlaceBolsa && typeof bolsa.showModal === "function") {
         datos.set("vistaRapida", "true");
         form.closest("dialog")?.close();
         mostrarBolsa("Añadiendo a tu cesta…");
+        const terminarCarga = cargaPagina.iniciar("Añadiendo a tu cesta…");
         try {
             const respuesta = await fetch(form.action, { method: "POST", body: datos });
             if (respuesta.status === 409) {
@@ -204,6 +207,7 @@ if (bolsa && enlaceBolsa && typeof bolsa.showModal === "function") {
         } catch {
             aviso.textContent = "Revisa tu cesta antes de volver a añadir la botella.";
         } finally {
+            terminarCarga();
             enviando = false;
             contenido.removeAttribute("aria-busy");
         }

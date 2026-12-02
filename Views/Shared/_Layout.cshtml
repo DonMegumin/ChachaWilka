@@ -33,6 +33,8 @@
         <script src="~/js/escaparate.js" asp-append-version="true" defer></script>
     }
     <link rel="stylesheet" href="~/css/tema.css" asp-append-version="true" />
+    <link rel="stylesheet" href="~/css/carga.css" asp-append-version="true" />
+    <script src="~/js/carga.js" asp-append-version="true" defer></script>
     <script src="~/js/site.js" asp-append-version="true" defer></script>
     <script src="~/js/movimiento.js" asp-append-version="true" defer></script>
     <script src="~/js/navegacion.js" asp-append-version="true" defer></script>
@@ -82,6 +84,7 @@
         </div>
     </header>
     <p class="solo-lectura" role="status" data-estado-navegacion></p>
+    <partial name="_Carga" />
     @if (personal && !areaAdmin && !portada && !catalogo)
     {
         <nav class="nav-personal" aria-label="Área de personal"><div class="marco">
