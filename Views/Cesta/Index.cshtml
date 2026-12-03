@@ -11,8 +11,14 @@
     {
         <div class="cesta-vacia">
             <img src="~/images/chachawillka/combo-licores-2.jpg" alt="La colección de licores ChachaWillka" width="640" height="383" />
-            <div><h2>Tu cesta está vacía.</h2><p>Elige un licor, una crema o arma tu propia caja.</p>
-            <a class="boton boton-primario" asp-controller="Home" asp-action="Coleccion">Ir a la colección <span aria-hidden="true">↗</span></a></div>
+            <div>
+                <h2>Tu cesta está vacía.</h2>
+                <p>Elige un licor, una crema o arma tu propia caja.</p>
+                <div class="acciones">
+                    <a class="boton boton-primario" asp-controller="Home" asp-action="Coleccion">Ir a la colección <span aria-hidden="true">↗</span></a>
+                    <a class="boton boton-secundario" asp-controller="Home" asp-action="Cajas">Ver cajas</a>
+                </div>
+            </div>
         </div>
     }
     else
