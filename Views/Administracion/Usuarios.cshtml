@@ -3,6 +3,13 @@
 <section class="marco pagina cuentas-lista">
     <div class="seccion-cabecera"><div><p class="admin-etiqueta">ADMINISTRACIÓN</p><h1>Cuentas</h1><p>Consulta las cuentas y abre cada una para gestionar su acceso.</p></div><a class="boton boton-primario" asp-action="CuentaPersonal">Crear cuenta de personal +</a></div>
     <p class="nota">Las cuentas de cliente no se convierten en personal. Para empleados o administradores, crea una cuenta independiente.</p>
+    @if (Model.Count > 0)
+    {
+        <div class="admin-filtro" hidden data-filtro-admin>
+            <label><span>Buscar cuentas</span><input type="search" placeholder="Nombre, correo o rol" autocomplete="off" maxlength="120" /></label>
+            <span role="status"></span>
+        </div>
+    }
     <div class="tabla-scroll" role="region" aria-label="Cuentas registradas" tabindex="0"><table>
         <thead><tr><th scope="col">Nombre</th><th scope="col">Correo</th><th scope="col">Rol</th><th scope="col">Estado</th><th scope="col">Acción</th></tr></thead>
         <tbody>@foreach (var cuenta in Model) { <tr><th scope="row">@cuenta.Nombre</th><td>@cuenta.Correo</td><td>@cuenta.Rol.Nombre_Rol</td><td>@(!cuenta.TieneHash ? "Histórica" : cuenta.Activo ? "Activa" : "Inactiva")</td><td><a class="subrayado" asp-action="EditarCuenta" asp-route-id="@cuenta.Id_Usuario">Gestionar<span class="solo-lectura"> @cuenta.Nombre</span> →</a></td></tr> }</tbody>

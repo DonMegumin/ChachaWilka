@@ -1,0 +1,63 @@
+.carga {
+    --silueta-botella: #1e2c27;
+    --contorno-botella: #63746b;
+    position: fixed;
+    inset: 0;
+    z-index: 10;
+    width: min(14rem,calc(100% - 2rem));
+    height: fit-content;
+    margin: auto;
+    padding: .95rem 1.25rem 1.15rem;
+    display: none;
+    justify-items: center;
+    gap: .5rem;
+    border: 1px solid var(--line);
+    border-radius: 23px;
+    background: radial-gradient(ellipse at 50% 10%,var(--pale),transparent 70%),var(--white);
+    color: var(--ink);
+    box-shadow: 0 18px 55px #0718104d;
+    pointer-events: none;
+    opacity: 0;
+    transition: opacity .18s, display .18s allow-discrete, overlay .18s allow-discrete;
+}
+.carga:is(:popover-open,.carga-visible) { display: grid; opacity: 1; }
+.carga::backdrop { pointer-events: none; }
+.carga p { font-size: .87rem; font-weight: 650; text-align: center; }
+.carga-escena { display: grid; place-items: center; width: 5rem; height: 6rem; position: relative; perspective: 14rem; }
+.carga-escena::after {
+    content: ""; position: absolute; z-index: -1; bottom: .4rem; left: 15%; right: 15%; height: .85rem;
+    background: radial-gradient(ellipse,#0c171344,transparent 67%);
+}
+.carga-botella { position: relative; width: 1.85rem; height: 5.2rem; }
+.carga-cuerpo {
+    position: absolute; inset: 30% 0 0;
+    border-radius: 46% 46% 17% 17% / 20% 20% 8% 8%;
+    background: var(--silueta-botella);
+    box-shadow: inset 0 0 0 1px var(--contorno-botella);
+}
+.carga-cuerpo::before,.carga-cuerpo::after {
+    content: ""; position: absolute; left: 31%; right: 31%; background: var(--silueta-botella);
+    box-shadow: inset 0 0 0 1px var(--contorno-botella);
+}
+.carga-cuerpo::before { top: -27%; height: 33%; border-radius: 2px 2px 4px 4px; }
+.carga-cuerpo::after {
+    top: -43%; height: 18%; border-radius: 3px 3px 1px 1px;
+}
+.carga-linea {
+    position: absolute; inset: 52% 21% auto; height: 1px;
+    background: var(--contorno-botella); opacity: .68;
+}
+html[data-tema="oscuro"] .carga { --silueta-botella: #101a16; --contorno-botella: #82938a; }
+@starting-style { .carga:is(:popover-open,.carga-visible) { opacity: 0; } }
+
+html[data-movimiento="completo"] .carga {
+    transform: translateY(8px) scale(.97);
+    transition: opacity .22s, transform .32s var(--asentar), display .32s allow-discrete, overlay .32s allow-discrete;
+}
+html[data-movimiento="completo"] .carga:is(:popover-open,.carga-visible) { transform: none; }
+html[data-movimiento="completo"] .carga:is(:popover-open,.carga-visible) .carga-botella { animation: girar-botella 1.45s linear infinite; }
+@starting-style {
+    html[data-movimiento="completo"] .carga:is(:popover-open,.carga-visible) { opacity: 0; transform: translateY(8px) scale(.97); }
+}
+html[data-movimiento="reducido"] .carga { transition-duration: .18s !important; }
+@keyframes girar-botella { from { transform: rotateY(-18deg); } to { transform: rotateY(342deg); } }

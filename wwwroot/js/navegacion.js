@@ -76,6 +76,7 @@
         document.dispatchEvent(new Event("navegacion:inicio"));
         const peticion = new AbortController();
         solicitud = peticion;
+        const terminarCarga = cargaPagina.iniciar("Cargando sección…");
         cabecera.classList.add("navegando");
         try {
             const respuesta = await fetch(destino, { signal: peticion.signal, cache: "no-store" });
@@ -85,6 +86,13 @@
             if (!nueva || pagina.body.dataset.vistaLocal !== document.body.dataset.vistaLocal) throw new Error();
             if (peticion.signal.aborted) return;
 
+            const enlaces = [...principal.querySelectorAll(".categorias-catalogo a")];
+            const origen = enlaces.findIndex(enlace => enlace.hasAttribute("aria-current"));
+            const categoria = enlaces.findIndex(enlace => {
+                const url = new URL(enlace.href, location.origin);
+                return url.pathname === destino.pathname && url.search === destino.search;
+            });
+            const distancia = categoria < 0 ? 22 : categoria < origen ? -48 : 48;
             recordarVista();
             const dato = historial ? memoria.get(historial) : null;
             entradaVisible = historial || claveEntrada();
@@ -108,18 +116,26 @@
             principal.focus({ preventScroll: true });
             desplazar(destino, dato);
             iniciarVista();
+            const foto = principal.querySelector(".capitulo-foto, .escena-slide.actual img");
+            if (foto && !foto.complete && typeof foto.decode === "function") {
+                const terminarFoto = cargaPagina.iniciar("Cargando sección…");
+                cicloVista.signal.addEventListener("abort", terminarFoto, { once: true });
+                foto.decode().then(terminarFoto, terminarFoto);
+            }
             aviso.textContent = pagina.title;
             const completo = raiz.dataset.movimiento === "completo";
             entradaAnimada = principal.animate(
-                [{ opacity: completo ? .25 : .65, transform: completo ? "translateX(22px)" : "none" }, { opacity: 1, transform: "none" }],
+                [{ opacity: completo ? .25 : .65, transform: completo ? `translateX(${distancia}px)` : "none" }, { opacity: 1, transform: "none" }],
                 { duration: completo ? 460 : 180, easing: "cubic-bezier(.22,1,.36,1)" }
             );
         } catch {
             if (!peticion.signal.aborted) {
+                cargaPagina.iniciarSalida("Cargando sección…");
                 if (historial) location.replace(destino);
                 else location.assign(destino);
             }
         } finally {
+            terminarCarga();
             if (solicitud === peticion) {
                 solicitud = null;
                 cabecera.classList.remove("navegando");

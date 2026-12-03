@@ -5,11 +5,15 @@
 <aside class="dashboard-sidebar admin-menu" aria-label="Navegación de administración">
     <a class="dashboard-marca" asp-controller="Administracion" asp-action="Index">Chacha<span>Willka</span><small>ADMINISTRACIÓN</small></a>
     <nav aria-label="Módulos de administración">
-        <a asp-controller="Administracion" asp-action="Index" aria-current="@(controlador == "Administracion" && accion == "Index" ? "page" : null)">▦ <span>Inicio</span></a>
-        <a asp-controller="Administracion" asp-action="Reportes" aria-current="@(accion == "Reportes" ? "page" : null)">▤ <span>Dashboard y reportes</span></a>
-        <a asp-controller="Operacion" asp-action="Index" aria-current="@(controlador == "Operacion" || controlador == "Pedidos" ? "page" : null)">◷ <span>Pedidos del local</span></a>
-        <a asp-controller="Administracion" asp-action="Catalogo" aria-current="@(accion is "Catalogo" or "Producto" or "Categorias" or "EditarCategoria" or "AjustarStock" ? "page" : null)">◇ <span>Catálogo e inventario</span></a>
-        <a asp-controller="Administracion" asp-action="Usuarios" aria-current="@(accion is "Usuarios" or "CuentaPersonal" or "EditarCuenta" ? "page" : null)">♙ <span>Cuentas</span></a>
-        <a asp-controller="Administracion" asp-action="Ajustes" aria-current="@(accion == "Ajustes" ? "page" : null)">⚙ <span>Ajustes</span></a>
+        <div class="admin-grupo"><p>Operación</p>
+        <a asp-controller="Administracion" asp-action="Index" aria-current="@(controlador == "Administracion" && accion == "Index" ? "page" : null)"><span aria-hidden="true">▦</span><span>Inicio</span></a>
+        <a asp-controller="Operacion" asp-action="Index" aria-current="@(controlador == "Operacion" || controlador == "Pedidos" ? "page" : null)"><span aria-hidden="true">◷</span><span>Pedidos del local</span></a>
+        <a asp-controller="Administracion" asp-action="Catalogo" aria-current="@(accion is "Catalogo" or "Producto" or "Categorias" or "EditarCategoria" or "AjustarStock" ? "page" : null)"><span aria-hidden="true">◇</span><span>Catálogo e inventario</span></a>
+        </div>
+        <div class="admin-grupo"><p>Gestión</p>
+        <a asp-controller="Administracion" asp-action="Usuarios" aria-current="@(accion is "Usuarios" or "CuentaPersonal" or "EditarCuenta" ? "page" : null)"><span aria-hidden="true">♙</span><span>Cuentas</span></a>
+        <a asp-controller="Administracion" asp-action="Reportes" aria-current="@(accion == "Reportes" ? "page" : null)"><span aria-hidden="true">▤</span><span>Reportes</span></a>
+        <a asp-controller="Administracion" asp-action="Ajustes" aria-current="@(accion == "Ajustes" ? "page" : null)"><span aria-hidden="true">⚙</span><span>Ajustes</span></a>
+        </div>
     </nav>
 </aside>

@@ -6,6 +6,13 @@
     <a class="regreso" asp-action="Index">← Administración</a>
     <div class="seccion-cabecera"><div><h1>Catálogo e inventario</h1></div><div class="acciones"><a class="boton boton-secundario" asp-action="Categorias">Categorías</a><a class="boton boton-primario" asp-action="Producto">Nuevo producto +</a></div></div>
     <p class="inventario-ayuda">Disponible es la existencia total menos las unidades reservadas. Los productos activos con 5 unidades o menos se señalan como stock bajo.</p>
+    @if (Model.Count > 0)
+    {
+        <div class="admin-filtro" hidden data-filtro-admin>
+            <label><span>Buscar en inventario</span><input type="search" placeholder="Nombre o categoría" autocomplete="off" maxlength="120" /></label>
+            <span role="status"></span>
+        </div>
+    }
     <div class="tabla-scroll" role="region" aria-label="Tabla de productos e inventario" tabindex="0">
         <table>
             <thead><tr><th scope="col">Producto</th><th scope="col">Precio</th><th scope="col">Existencia</th><th scope="col">Reserva</th><th scope="col">Disponible</th><th scope="col">Inventario</th></tr></thead>

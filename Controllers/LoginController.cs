@@ -136,9 +136,8 @@ public class LoginController(AppDbContext db, IPasswordHasher<Usuario> hasher, I
     public async Task<IActionResult> CompletarCuenta(DateOnly? nacimiento, string? telefono, bool consentimiento)
     {
         var hoy = RelojTienda.Hoy;
-        if (nacimiento is null || nacimiento > hoy.AddYears(-18) || nacimiento < hoy.AddYears(-125) ||
-            !consentimiento || string.IsNullOrWhiteSpace(telefono) || telefono.Trim().Length > 20 ||
-            !new System.ComponentModel.DataAnnotations.PhoneAttribute().IsValid(telefono))
+        if (!ModelState.IsValid || nacimiento is null || nacimiento > hoy.AddYears(-18) || nacimiento < hoy.AddYears(-125) ||
+            !consentimiento || string.IsNullOrWhiteSpace(telefono) || !ValidacionTienda.EsTelefono(telefono.Trim()))
         {
             TempData["Error"] = "Comprueba la mayoría de edad, el teléfono y el consentimiento.";
             return RedirectToAction(nameof(Cuenta));

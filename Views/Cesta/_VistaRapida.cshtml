@@ -31,7 +31,7 @@ else
                     <small>@linea.Cantidad × S/ @linea.Precio.ToString("0.00")</small>
                 }
             </span>
-            <form asp-controller="Cesta" asp-action="Quitar" method="post">
+            <form asp-controller="Cesta" asp-action="Quitar" method="post" data-quitar-cesta>
                 <input type="hidden" name="id" value="@id" />
                 <button class="enlace subrayado" type="submit" aria-label="Retirar @nombre">Retirar</button>
             </form>
@@ -43,7 +43,7 @@ else
         <div class="bolsa-linea">
             <img src="~/images/chachawillka/@(combo.Categoria == CatalogoMarca.Cremas ? "caja-cremas.webp" : "caja-licores.webp")" alt="" />
             <span><strong>@nombre</strong><small>4 botellas</small></span>
-            <form asp-controller="Cesta" asp-action="Quitar" method="post">
+            <form asp-controller="Cesta" asp-action="Quitar" method="post" data-quitar-cesta>
                 <input type="hidden" name="combo" value="@combo.Id" />
                 <button class="enlace subrayado" type="submit" aria-label="Retirar @nombre">Retirar</button>
             </form>

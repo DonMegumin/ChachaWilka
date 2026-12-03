@@ -1,4 +1,6 @@
 using System.ComponentModel.DataAnnotations;
+using ChachaWilka.ViewModels;
+using Microsoft.AspNetCore.Mvc;
 
 namespace ChachaWilka.Models;
 
@@ -44,12 +46,12 @@ public sealed class AjustesTienda
 {
     public int Id { get; set; } = 1;
     [StringLength(20)] public string Yape { get; set; } = "994040462";
-    [StringLength(80)] public string TitularYape { get; set; } = "";
-    [StringLength(120)] public string Horario { get; set; } = "Lun–sáb, 10:00 a. m.–6:00 p. m. (por confirmar)";
-    [StringLength(150)] public string Direccion { get; set; } = "Jr. Recreo 437, Chachapoyas";
+    [StringLength(80), NombrePersona] public string TitularYape { get; set; } = "";
+    [StringLength(120), TextoTienda(120)] public string Horario { get; set; } = "Lun–sáb, 10:00 a. m.–6:00 p. m. (por confirmar)";
+    [StringLength(150), TextoTienda(150, 3)] public string Direccion { get; set; } = "Jr. Recreo 437, Chachapoyas";
     [StringLength(20)] public string WhatsApp { get; set; } = "51989878957";
-    [Range(typeof(decimal), "0", "10000", ParseLimitsInInvariantCulture = true)] public decimal PrecioCombo { get; set; } = 100;
-    [Range(typeof(decimal), "0", "10000", ParseLimitsInInvariantCulture = true)] public decimal PrecioComboCremas { get; set; } = 120;
+    [ModelBinder(BinderType = typeof(ImporteBinder)), Range(typeof(decimal), "0", "10000", ParseLimitsInInvariantCulture = true)] public decimal PrecioCombo { get; set; } = 100;
+    [ModelBinder(BinderType = typeof(ImporteBinder)), Range(typeof(decimal), "0", "10000", ParseLimitsInInvariantCulture = true)] public decimal PrecioComboCremas { get; set; } = 120;
     public bool PermitirRepeticiones { get; set; }
     [Timestamp] public byte[] Version { get; set; } = [];
 }

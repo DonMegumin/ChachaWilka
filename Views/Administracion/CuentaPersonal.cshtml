@@ -1,13 +1,22 @@
+@model CuentaPersonalVM
 @{ ViewData["Title"] = "Crear cuenta de personal"; }
 <section class="marco pagina pagina-estrecha">
     <a class="regreso" asp-action="Usuarios">← Volver a cuentas</a>
-    <div class="panel"><h1>Crear cuenta de personal</h1><p>Registra una cuenta independiente para un empleado o administrador.</p>
+    <div class="panel">
+        <h1>Crear cuenta de personal</h1>
+        <p>Registra una cuenta independiente para un empleado o administrador.</p>
         <form asp-action="CrearPersonal" method="post" class="formulario">
-            <label for="Nombre">Nombre</label><input id="Nombre" name="Nombre" maxlength="50" required />
-            <label for="Correo">Correo</label><input id="Correo" name="Correo" type="email" maxlength="100" required />
-            <label for="Clave">Contraseña inicial</label><input id="Clave" name="Clave" type="password" autocomplete="new-password" minlength="12" maxlength="128" required />
-            <label for="Rol">Rol</label><select id="Rol" name="Rol"><option>Empleado</option><option>Administrador</option></select>
-            <button type="submit" class="boton boton-primario">Crear cuenta ↗</button>
+            <div asp-validation-summary="ModelOnly" class="validacion" role="alert"></div>
+            <label asp-for="Nombre"></label><input asp-for="Nombre" autocomplete="name" maxlength="50" required />
+            <span asp-validation-for="Nombre" class="validacion"></span>
+            <label asp-for="Correo">Correo electrónico</label><input asp-for="Correo" type="email" autocomplete="email" maxlength="100" required />
+            <span asp-validation-for="Correo" class="validacion"></span>
+            <label asp-for="Clave">Contraseña inicial</label><input asp-for="Clave" type="password" value="" autocomplete="new-password" minlength="12" maxlength="128" required />
+            <span asp-validation-for="Clave" class="validacion"></span>
+            <label asp-for="Rol"></label>
+            <select asp-for="Rol"><option>Empleado</option><option>Administrador</option></select>
+            <span asp-validation-for="Rol" class="validacion"></span>
+            <button type="submit" class="boton boton-primario">Crear cuenta</button>
         </form>
     </div>
 </section>

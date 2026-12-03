@@ -7,7 +7,6 @@ function iniciarColeccion(principal, coleccion, signal) {
     const admiteFicha = typeof ficha.showModal === "function";
     const resultado = principal.querySelector("[data-resultado]");
     for (const boton of coleccion.querySelectorAll("[data-abrir-ficha]")) boton.hidden = !admiteFicha;
-    const sincronizarGaleria = prepararGaleria(coleccion, signal);
     const control = coleccion.querySelector("[data-busqueda]");
     if (control) {
         const campo = control.querySelector("input");
@@ -25,7 +24,6 @@ function iniciarColeccion(principal, coleccion, signal) {
                 if (!tarjeta.hidden) visibles++;
             }
             vacio.hidden = visibles > 0;
-            sincronizarGaleria?.();
             clearTimeout(anunciarBusqueda);
             anunciarBusqueda = setTimeout(() => {
                 resultado.textContent = visibles === 1 ? "1 sabor encontrado." : `${visibles} sabores encontrados.`;
@@ -35,7 +33,6 @@ function iniciarColeccion(principal, coleccion, signal) {
         signal.addEventListener("abort", () => clearTimeout(anunciarBusqueda), { once: true });
         if (campo.value) buscar();
     }
-    sincronizarGaleria?.();
 
     function abrirFicha(producto) {
         const foto = producto.querySelector(".producto-foto img, .marca-sola").cloneNode(true);
@@ -63,38 +60,10 @@ function iniciarColeccion(principal, coleccion, signal) {
     });
 }
 
-function prepararGaleria(coleccion, signal) {
-    const controles = coleccion.querySelector(".controles-galeria");
-    if (!controles) return;
-    const tira = coleccion.querySelector(".productos");
-    const [anterior, siguiente] = controles.querySelectorAll("button");
-    function sincronizar() {
-        const limite = tira.scrollWidth - tira.clientWidth;
-        controles.hidden = limite < 2;
-        anterior.disabled = tira.scrollLeft <= 2;
-        siguiente.disabled = tira.scrollLeft >= limite - 2;
-    }
-    controles.addEventListener("click", evento => {
-        const boton = evento.target.closest("[data-avance]");
-        if (!boton) return;
-        const tarjeta = tira.querySelector(".producto:not([hidden])");
-        if (!tarjeta) return;
-        const paso = tarjeta.getBoundingClientRect().width + parseFloat(getComputedStyle(tira).columnGap);
-        const cantidad = Math.max(1, Math.floor(tira.clientWidth / paso));
-        tira.scrollBy({ left: Number(boton.dataset.avance) * paso * cantidad, behavior: document.documentElement.dataset.movimiento === "reducido" ? "instant" : "smooth" });
-    });
-    tira.addEventListener("scroll", sincronizar, { passive: true });
-    if ("ResizeObserver" in window) {
-        const observador = new ResizeObserver(sincronizar);
-        observador.observe(tira);
-        signal.addEventListener("abort", () => observador.disconnect(), { once: true });
-    }
-    return sincronizar;
-}
-
 function iniciarEscena(escena) {
     const selector = escena.querySelector(".escena-selector");
-    const botones = [...selector.querySelectorAll("button")];
+    if (!selector) return;
+    const botones = [...selector.querySelectorAll("[data-escena-indice]")];
     const slides = [...escena.querySelectorAll("[data-slide]")];
     function elegirEscena(indice) {
         slides.forEach((slide, posicion) => {
@@ -106,11 +75,14 @@ function iniciarEscena(escena) {
         });
         escena.dataset.saborActual = String(indice);
     }
-    elegirEscena(Number(escena.dataset.saborActual || 0));
-    selector.hidden = false;
+    const anterior = Number(escena.dataset.saborActual || 0);
+    elegirEscena(botones[anterior] ? anterior : 0);
+    selector.parentElement.hidden = false;
     selector.addEventListener("click", evento => {
         const boton = evento.target.closest("button");
         if (!boton || boton.getAttribute("aria-pressed") === "true") return;
-        elegirEscena(Number(boton.dataset.escenaIndice));
+        const indice = Number(boton.dataset.escenaIndice);
+        escena.dataset.direccion = indice < Number(escena.dataset.saborActual) ? "anterior" : "siguiente";
+        elegirEscena(indice);
     });
 }

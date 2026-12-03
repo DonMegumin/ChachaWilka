@@ -105,7 +105,7 @@ def comprobar_ultima_unidad(admin, empleado, clientes):
 
     confirmaciones = []
     for cliente in clientes:
-        verificar(enviar(cliente, pagina(cliente, "/"), "/Cesta/Agregar", {"id": producto}), "Añadido a tu cesta")
+        verificar(enviar(cliente, pagina(cliente, "/Home/Coleccion"), "/Cesta/Agregar", {"id": producto}), "Añadido a tu cesta")
         cesta = pagina(cliente, "/Cesta")
         campos = Campos(cesta).valores
         confirmaciones.append((cliente, cesta, {k: campos[k] for k in ("clave", "totalCentimos")}))
@@ -131,9 +131,10 @@ def comprobar_ultima_unidad(admin, empleado, clientes):
 
 def ejecutar():
     admin, cliente, empleado, otro = [navegador() for _ in range(4)]
-    assert "Licor de Aguaymanto" in pagina(cliente, "/")
-    assert "Crema de Lúcuma" in unescape(pagina(cliente, "/?categoria=Cremas"))
-    assert "Licor de Aguaymanto" not in pagina(cliente, "/?categoria=Cremas")
+    assert "Sabores destacados" in pagina(cliente, "/")
+    assert "Licor de Aguaymanto" in pagina(cliente, "/Home/Coleccion")
+    assert "Crema de Lúcuma" in unescape(pagina(cliente, "/Home/Coleccion?categoria=Cremas"))
+    assert "Licor de Aguaymanto" not in pagina(cliente, "/Home/Coleccion?categoria=Cremas")
 
     verificar(ingresar(admin, os.environ["TIENDA_QA_ADMIN_CORREO"], os.environ["TIENDA_QA_ADMIN_CLAVE"]), "Catálogo e inventario")
     catalogo = pagina(admin, "/Administracion/Catalogo")
