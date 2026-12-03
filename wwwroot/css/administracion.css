@@ -1,0 +1,48 @@
+.area-admin .admin-menu { border-radius: 1.2rem; background: linear-gradient(158deg,#274b39,#182d24 62%); }
+.admin-menu .admin-grupo + .admin-grupo { margin-top: .8rem; }
+.admin-grupo > p { color: #b9cebd; margin: .25rem .7rem .45rem; font-size: .75rem; }
+.admin-grupo a[aria-current] { box-shadow: inset 3px 0 #f3c579; font-weight: 700; }
+.administracion-inicio .admin-cabecera {
+    position: relative; padding: clamp(1.6rem,4vw,3.45rem); align-items: start; border: 0; border-radius: 1.6rem; color: #fff9ec;
+    background: radial-gradient(ellipse at 86% 0%,#5e6448 0%,transparent 60%), linear-gradient(120deg,#274d3c,#173229 74%);
+}
+.admin-portada-texto { max-width: 32rem; }
+.admin-portada-texto h1 { font-size: clamp(2.6rem,4.5vw,4.5rem); line-height: 1; letter-spacing: -.065em; }
+.admin-cabecera .admin-portada-texto p, .admin-cabecera .admin-fecha { color: #e4ece0; }
+.admin-cabecera .admin-portada-texto p { margin-block: 1rem 1.4rem; }
+.admin-cabecera .admin-fecha { padding: .55rem .8rem; border-radius: .8rem; box-shadow: inset 0 0 0 1px #ffffff45; font-size: .85rem; }
+.admin-portada-acciones { flex-wrap: wrap; gap: .55rem; }
+.administracion-inicio .admin-indicadores { margin-top: 1rem; }
+.administracion-inicio .admin-indicador { border: 1px solid var(--line); border-radius: 1.15rem; }
+.admin-indicador > span { font-weight: 650; }
+.administracion-inicio .admin-indicador-pagos { border-top: 3px solid #b37133; background: linear-gradient(140deg,var(--white),color-mix(in srgb,var(--white) 84%,#ba7534)); }
+.administracion-inicio .admin-indicador-recojo { border-top: 3px solid #69966c; background: linear-gradient(140deg,var(--white),color-mix(in srgb,var(--white) 84%,#689473)); }
+.administracion-inicio .admin-indicador:is(:hover,:focus-visible) { border-color: var(--acento-tinta); }
+.administracion-inicio .admin-bloque, .administracion-destinos .panel { border-radius: 1.15rem; }
+.admin-lista .admin-estado { display: inline-block; width: fit-content; margin-top: .3rem; padding: .24rem .5rem; border-radius: 99px; background: var(--pale); color: var(--ink); font-size: .75rem; font-weight: 700; }
+.admin-estado[data-estado="EnRevision"], .admin-lista .admin-estado-stock { color: #61401c; background: #f7e4c6; }
+.admin-estado[data-estado="ListoRecojo"], .admin-estado[data-estado="Retirado"] { color: #1e482f; background: #d0ecd7; }
+.admin-filtro { display: flex; flex-wrap: wrap; align-items: end; gap: .6rem 1.2rem; margin: 1rem 0; }
+.admin-filtro label { width: min(100%, 24rem); }
+.admin-filtro label span { display: block; font-weight: 650; margin-bottom: .32rem; }
+.admin-filtro [role="status"] { color: var(--muted); font-size: .88rem; padding-bottom: .55rem; }
+.area-admin tr[hidden] { display: none; }
+
+@keyframes abrir-admin { from { opacity: .3; transform: translateX(16px); } to { opacity: 1; transform: none; } }
+html[data-movimiento="completo"] .area-admin-contenido { animation: abrir-admin 420ms var(--asentar) both; }
+html[data-movimiento="completo"] .admin-indicador { transition: transform 250ms var(--asentar), border-color .2s; }
+html[data-movimiento="completo"] .admin-menu nav a { transition: background .22s, transform 250ms var(--asentar); }
+html[data-movimiento="completo"] .admin-menu nav a:is(:hover,:focus-visible) { transform: translateX(3px); }
+html[data-movimiento="reducido"] .administracion-inicio .admin-indicador:hover { transform: none; }
+
+@media (max-width: 950px) {
+    .admin-menu nav { column-gap: 1rem; row-gap: .5rem; }
+    .admin-menu .admin-grupo { display: flex; flex-wrap: wrap; align-items: center; gap: .12rem; }
+    .admin-menu .admin-grupo + .admin-grupo { margin-top: 0; }
+    .admin-grupo > p { flex-basis: 100%; margin-bottom: .12rem; }
+}
+@media (max-width: 490px) {
+    .administracion-inicio .admin-cabecera { row-gap: .8rem; }
+    .administracion-inicio .admin-indicadores { gap: .55rem; }
+    .administracion-inicio .admin-indicador { padding: .8rem; }
+}

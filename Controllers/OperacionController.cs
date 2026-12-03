@@ -17,7 +17,11 @@ public class OperacionController(AppDbContext db, PedidosTienda pedidos) : Contr
     public async Task<IActionResult> Index(EstadoPedido? estado, DateOnly? fecha, int pagina = 1)
     {
         const int tamano = 50;
-        pagina = Math.Clamp(pagina, 1, 100000);
+        if (!ModelState.IsValid || pagina is < 1 or > 100000 || fecha is { Year: < 1900 or > 2100 })
+        {
+            TempData["Error"] = "Revisa la fecha, el estado y la página solicitada.";
+            return RedirectToAction(nameof(Index));
+        }
         var consulta = db.pedidos.AsNoTracking();
         if (estado != null)
             consulta = consulta.Where(p => p.Situacion == estado);
@@ -50,13 +54,13 @@ public class OperacionController(AppDbContext db, PedidosTienda pedidos) : Contr
     [HttpPost]
     public Task<IActionResult> Responder(int id, int consulta, string? respuesta) => Cambiar(id, async () =>
     {
-        if (string.IsNullOrWhiteSpace(respuesta) || respuesta.Trim().Length > 1000)
+        if (!ValidacionTienda.EsTexto(respuesta, 1000))
             throw new ReglaTiendaException("Escribe una respuesta de hasta 1000 caracteres.");
         var entrada = await db.Consultas.SingleOrDefaultAsync(c => c.Id == consulta && c.PedidoId == id)
             ?? throw new KeyNotFoundException();
         if (entrada.Respondida != null)
             throw new ReglaTiendaException("La consulta ya fue atendida.");
-        entrada.Respuesta = respuesta.Trim();
+        entrada.Respuesta = respuesta!.Trim();
         entrada.Respondida = DateTimeOffset.UtcNow;
         entrada.ResponsableId = Actor;
         await db.SaveChangesAsync();
@@ -64,8 +68,8 @@ public class OperacionController(AppDbContext db, PedidosTienda pedidos) : Contr
 
     private static string? TextoMotivo(string? motivo)
     {
-        if (motivo?.Trim().Length > 200)
-            throw new ReglaTiendaException("El motivo admite hasta 200 caracteres.");
+        if (!string.IsNullOrWhiteSpace(motivo) && !ValidacionTienda.EsTexto(motivo, 200))
+            throw new ReglaTiendaException("Escribe un motivo válido de hasta 200 caracteres.");
         return motivo;
     }
 

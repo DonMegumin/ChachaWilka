@@ -1,0 +1,25 @@
+@model PortadaVM
+<section class="marco seccion entrada-catalogo" id="coleccion" aria-labelledby="entrada-catalogo-titulo">
+    <div class="entrada-catalogo-texto" data-revelar>
+        <h2 id="entrada-catalogo-titulo">Encuentra tu próximo favorito.</h2>
+        <p>Explora por colección, elige una botella o reúne cuatro sabores en una caja.</p>
+        <a asp-action="Coleccion" class="boton boton-primario">Abrir catálogo <span class="flecha" aria-hidden="true"></span></a>
+    </div>
+    <div class="entrada-catalogo-destinos" data-revelar>
+        @foreach (var categoria in Model.Categorias.OrderBy(c => c == CatalogoMarca.Licores ? 0 : c == CatalogoMarca.Cremas ? 1 : 2))
+        {
+            var foto = categoria switch {
+                CatalogoMarca.Licores => "escena-aguaymanto.webp",
+                CatalogoMarca.Cremas => "escena-cafe.webp",
+                _ => Model.Productos.FirstOrDefault(p => p.Categorias?.Nombre_Categoria == categoria && p.Imagen != null)?.Imagen
+            };
+            <a class="entrada-categoria" asp-action="Coleccion" asp-route-categoria="@categoria">
+                @if (foto != null)
+                {
+                    <img src="~/images/chachawillka/@foto" alt="" width="640" height="420" loading="lazy" />
+                }
+                <span>@categoria <span class="flecha" aria-hidden="true"></span></span>
+            </a>
+        }
+    </div>
+</section>

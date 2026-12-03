@@ -185,7 +185,8 @@ if (bolsa && enlaceBolsa && typeof bolsa.showModal === "function") {
     });
     document.addEventListener("submit", async evento => {
         const form = evento.target;
-        if (!form.matches("[data-agregar-botella]")) return;
+        const retirar = form.hasAttribute("data-quitar-cesta");
+        if (!retirar && !form.hasAttribute("data-agregar-botella")) return;
         evento.preventDefault();
         if (enviando) return;
         enviando = true;
@@ -193,19 +194,30 @@ if (bolsa && enlaceBolsa && typeof bolsa.showModal === "function") {
         lectura = undefined;
         const datos = new FormData(form);
         datos.set("vistaRapida", "true");
-        form.closest("dialog")?.close();
-        mostrarBolsa("Añadiendo a tu cesta…");
-        const terminarCarga = cargaPagina.iniciar("Añadiendo a tu cesta…");
+        const mensaje = retirar ? "Retirando de tu cesta…" : "Añadiendo a tu cesta…";
+        const indice = retirar ? [...contenido.querySelectorAll("[data-quitar-cesta]")].indexOf(form) : -1;
+        if (retirar) {
+            aviso.textContent = mensaje;
+            contenido.setAttribute("aria-busy", "true");
+        } else {
+            form.closest("dialog")?.close();
+            mostrarBolsa(mensaje);
+        }
+        const terminarCarga = cargaPagina.iniciar(mensaje);
         try {
             const respuesta = await fetch(form.action, { method: "POST", body: datos });
             if (respuesta.status === 409) {
                 aviso.textContent = (await respuesta.json()).mensaje;
             } else {
                 if (!respuesta.ok) throw new Error();
-                actualizarBolsa(await respuesta.text(), "Añadido a tu cesta.");
+                actualizarBolsa(await respuesta.text(), retirar ? "Artículo retirado." : "Añadido a tu cesta.");
+                if (retirar && bolsa.open) {
+                    const botones = contenido.querySelectorAll("[data-quitar-cesta] button");
+                    (botones[Math.min(indice, botones.length - 1)] ?? bolsa.querySelector(".cerrar-capa")).focus({ preventScroll: true });
+                }
             }
         } catch {
-            aviso.textContent = "Revisa tu cesta antes de volver a añadir la botella.";
+            aviso.textContent = "Revisa tu cesta antes de volver a cambiarla.";
         } finally {
             terminarCarga();
             enviando = false;

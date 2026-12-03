@@ -3,7 +3,7 @@
     ViewData["Title"] = "Licores y cremas de Chachapoyas";
     ViewData["Portada"] = true;
 }
-<partial name="_Escena" />
+<partial name="_Escena" model="Model" />
 <section class="historia-marca" aria-labelledby="historia-titulo">
     <div class="historia-marca-interior marco" data-revelar>
         <div><p class="historia-etiqueta">NUESTRA TIERRA · CHACHAPOYAS</p><h2 id="historia-titulo">Una tradición que <em>se comparte.</em></h2></div>
@@ -11,7 +11,6 @@
     </div>
     <div class="historia-montanas" aria-hidden="true"></div>
 </section>
-<partial name="_Coleccion" model="Model" />
-<partial name="_Ficha" />
+<partial name="_EntradaCatalogo" model="Model" />
 <partial name="_Cajas" model="(Model.Ajustes, Model.Disponible)" />
 <partial name="_Recojo" model="Model.Ajustes" />

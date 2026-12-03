@@ -34,6 +34,8 @@ public class CestaController(AppDbContext db, CarritoTienda carrito, PedidosTien
     [HttpPost]
     public async Task<IActionResult> Agregar(int id, string? categoria, bool vistaRapida = false)
     {
+        if (!ModelState.IsValid || id <= 0)
+            return ErrorAgregar("Elige un producto válido.", categoria, vistaRapida);
         var seleccion = carrito.Leer(HttpContext.Session);
         var nuevaCantidad = seleccion.Botellas.GetValueOrDefault(id) + 1;
         if (nuevaCantidad > 99 || seleccion.Botellas.Count >= 40 && !seleccion.Botellas.ContainsKey(id))
@@ -52,7 +54,8 @@ public class CestaController(AppDbContext db, CarritoTienda carrito, PedidosTien
     public async Task<IActionResult> AgregarCombo(string categoria, int[] seleccion)
     {
         var cesta = carrito.Leer(HttpContext.Session);
-        if (seleccion.Length != 4 || cesta.Combos.Count >= 10 || categoria is not (CatalogoMarca.Cremas or CatalogoMarca.Licores))
+        if (!ModelState.IsValid || seleccion.Length != 4 || seleccion.Any(id => id <= 0) ||
+            cesta.Combos.Count >= 10 || categoria is not (CatalogoMarca.Cremas or CatalogoMarca.Licores))
             return Aviso("Selecciona cuatro sabores de la misma colección.", () => RedirectToAction(nameof(Combo), new { categoria }));
         cesta.Combos.Add(new SeleccionCombo(Guid.NewGuid(), categoria, seleccion));
         var calculado = await carrito.CalcularAsync(cesta);
@@ -67,31 +70,41 @@ public class CestaController(AppDbContext db, CarritoTienda carrito, PedidosTien
     public async Task<IActionResult> Cambiar(int id, int cantidad)
     {
         var seleccion = carrito.Leer(HttpContext.Session);
-        if (!seleccion.Botellas.ContainsKey(id) || cantidad is < 1 or > 99)
+        if (!ModelState.IsValid || !seleccion.Botellas.ContainsKey(id) || cantidad is < 1 or > 99)
             return Aviso("Ingresa una cantidad entre 1 y 99.", () => RedirectToAction(nameof(Index)));
         var producto = await db.productos.FindAsync(id);
         if (producto is null || cantidad > producto.Disponible)
             return Aviso("Esa cantidad supera el stock disponible.", () => RedirectToAction(nameof(Index)));
         seleccion.Botellas[id] = cantidad;
+        var calculado = await carrito.CalcularAsync(seleccion);
+        if (calculado.Errores.Count > 0)
+            return Aviso(calculado.Errores[0], () => RedirectToAction(nameof(Index)));
+
         carrito.Guardar(HttpContext.Session, seleccion);
         return RedirectToAction(nameof(Index));
     }
 
     [HttpPost]
-    public IActionResult Quitar(int? id, Guid? combo)
+    public async Task<IActionResult> Quitar(int? id, Guid? combo, bool vistaRapida = false)
     {
+        if (!ModelState.IsValid || (id is null) == (combo is null) || id is <= 0 || combo == Guid.Empty)
+            return vistaRapida ? Conflict(new { mensaje = "Elige un artículo válido de tu cesta." })
+                : Aviso("Elige un artículo válido de tu cesta.", () => RedirectToAction(nameof(Index)));
         var seleccion = carrito.Leer(HttpContext.Session);
         if (id is int producto)
             seleccion.Botellas.Remove(producto);
         if (combo is Guid paquete)
             seleccion.Combos.RemoveAll(c => c.Id == paquete);
         carrito.Guardar(HttpContext.Session, seleccion);
+        if (vistaRapida) return PartialView("_VistaRapida", await carrito.CalcularAsync(seleccion));
         return RedirectToAction(nameof(Index));
     }
 
     [Authorize(Roles = RolesTienda.Cliente), HttpPost]
     public async Task<IActionResult> Confirmar(Guid clave, long totalCentimos)
     {
+        if (!ModelState.IsValid || clave == Guid.Empty || totalCentimos <= 0)
+            return Aviso("Revisa los datos de tu cesta antes de confirmar.", () => RedirectToAction(nameof(Index)));
         var cliente = int.Parse(User.FindFirstValue(ClaimTypes.NameIdentifier)!);
         if (await pedidos.ConfirmadoAsync(cliente, clave) is { } anterior)
             return RedirectToAction("Detalle", "Pedidos", new { id = anterior });

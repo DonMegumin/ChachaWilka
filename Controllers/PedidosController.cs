@@ -67,9 +67,9 @@ public class PedidosController(AppDbContext db, PedidosTienda pedidos) : Control
     {
         if (!await db.pedidos.AnyAsync(p => p.Id_Pedido == id && p.Id_Usuario == Actor))
             return NotFound();
-        if (string.IsNullOrWhiteSpace(pregunta) || pregunta.Trim().Length > 1000)
+        if (!ModelState.IsValid || !ValidacionTienda.EsTexto(pregunta, 1000))
             return ErrorPedido(id, "Escribe una consulta de hasta 1000 caracteres.");
-        db.Consultas.Add(new ConsultaPedido { PedidoId = id, Pregunta = pregunta.Trim() });
+        db.Consultas.Add(new ConsultaPedido { PedidoId = id, Pregunta = pregunta!.Trim() });
         await db.SaveChangesAsync();
         TempData["Aviso"] = "Consulta enviada.";
         return RedirectToAction(nameof(Detalle), null, new { id }, "consultas");

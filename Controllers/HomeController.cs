@@ -12,7 +12,9 @@ namespace ChachaWilka.Controllers;
 public class HomeController(AppDbContext db, ILogger<HomeController> logger) : Controller
 {
     public Task<IActionResult> Index(string? categoria, bool soloColeccion = false) =>
-        MostrarCatalogo(categoria, soloColeccion, false);
+        !soloColeccion && !string.IsNullOrWhiteSpace(categoria)
+            ? Task.FromResult<IActionResult>(RedirectToAction(nameof(Coleccion), new { categoria }))
+            : MostrarCatalogo(categoria, soloColeccion, false);
 
     public Task<IActionResult> Coleccion(string? categoria, bool soloColeccion = false) =>
         MostrarCatalogo(categoria, soloColeccion, true);

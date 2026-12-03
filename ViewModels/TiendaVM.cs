@@ -1,6 +1,7 @@
 using System.ComponentModel.DataAnnotations;
 using ChachaWilka.Models;
 using ChachaWilka.Services;
+using Microsoft.AspNetCore.Mvc;
 
 namespace ChachaWilka.ViewModels;
 
@@ -16,16 +17,16 @@ public sealed class PagoVM
 {
     [StringLength(40), RegularExpression(@"[A-Za-z0-9-]+", ErrorMessage = "Usa letras, números o guiones.")] public string? Referencia { get; set; }
     [Required] public DateOnly? Fecha { get; set; }
-    [Required, Range(typeof(decimal), "0.01", "1000000000", ParseLimitsInInvariantCulture = true)] public decimal? Monto { get; set; }
+    [Required, ModelBinder(BinderType = typeof(ImporteBinder)), Range(typeof(decimal), "0.01", "1000000000", ParseLimitsInInvariantCulture = true)] public decimal? Monto { get; set; }
     public IFormFile? Evidencia { get; set; }
 }
 
 public sealed class ProductoVM
 {
-    [Required, StringLength(50, MinimumLength = 3, ErrorMessage = "El nombre debe tener entre 3 y 50 caracteres."), RegularExpression(@".*\p{L}.*\p{L}.*", ErrorMessage = "El nombre debe incluir al menos dos letras.")] public string Nombre { get; set; } = "";
-    [Required, StringLength(200, MinimumLength = 5, ErrorMessage = "La descripción debe tener entre 5 y 200 caracteres."), RegularExpression(@"[\s\S]*\p{L}[\s\S]*\p{L}[\s\S]*", ErrorMessage = "La descripción debe incluir al menos dos letras.")] public string Descripcion { get; set; } = "";
+    [Required, StringLength(50, MinimumLength = 3, ErrorMessage = "El nombre debe tener entre 3 y 50 caracteres."), NombreCatalogo] public string Nombre { get; set; } = "";
+    [Required, StringLength(200, MinimumLength = 5, ErrorMessage = "La descripción debe tener entre 5 y 200 caracteres."), TextoTienda(200, 5)] public string Descripcion { get; set; } = "";
     [Range(1, int.MaxValue)] public int CategoriaId { get; set; }
-    [Range(typeof(decimal), "0.01", "99999", ParseLimitsInInvariantCulture = true)] public decimal Precio { get; set; }
+    [ModelBinder(BinderType = typeof(ImporteBinder)), Range(typeof(decimal), "0.01", "99999", ParseLimitsInInvariantCulture = true)] public decimal Precio { get; set; }
     public bool Activo { get; set; } = true;
     [StringLength(140)] public string? Imagen { get; set; }
     public IFormFile? ImagenNueva { get; set; }
@@ -34,8 +35,8 @@ public sealed class ProductoVM
 
 public sealed class CuentaPersonalVM
 {
-    [Required, StringLength(50)] public string Nombre { get; set; } = "";
-    [Required, EmailAddress, StringLength(100)] public string Correo { get; set; } = "";
+    [Required, StringLength(50), NombrePersona] public string Nombre { get; set; } = "";
+    [Required, EmailAddress, StringLength(100), RegularExpression(ValidacionTienda.Correo, ErrorMessage = ValidacionTienda.ErrorCorreo)] public string Correo { get; set; } = "";
     [Required, StringLength(128, MinimumLength = 12)] public string Clave { get; set; } = "";
     [Required] public string Rol { get; set; } = RolesTienda.Empleado;
 }

@@ -10,7 +10,7 @@
                 <p>Completa estos datos para poder confirmar pedidos.</p>
                 <form asp-action="CompletarCuenta" method="post" class="formulario">
                     <label for="nacimiento">Fecha de nacimiento</label><input id="nacimiento" name="nacimiento" type="date" required />
-                    <label for="telefono">Teléfono</label><input id="telefono" name="telefono" type="tel" maxlength="20" value="@Model.Telefono" required />
+                    <label for="telefono">Teléfono</label><input id="telefono" name="telefono" type="tel" maxlength="16" value="@Model.Telefono" required />
                     <label class="casilla"><input name="consentimiento" type="checkbox" value="true" required /><span>Acepto el tratamiento de mis datos según el <a class="subrayado" asp-controller="Home" asp-action="Privacy">aviso de privacidad</a>.</span></label>
                     <button class="boton boton-primario" type="submit">Completar mi cuenta</button>
                 </form>

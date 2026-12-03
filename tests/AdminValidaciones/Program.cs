@@ -40,14 +40,17 @@ static OperacionController Operacion()
     };
 }
 
-foreach (var nombre in new[] { "", "   ", "0000", "....", ",,,," })
+foreach (var nombre in new[] { "", "   ", "0000", "....", ",,,,", "Licor 25 <3>" })
     Exigir(!Valido(new ProductoVM { Nombre = nombre, Descripcion = "Una descripción válida", CategoriaId = 1, Precio = 10 }), $"nombre de producto inválido: '{nombre}'");
 foreach (var precio in new[] { 0m, -1m, 100000m })
     Exigir(!Valido(new ProductoVM { Nombre = "Licor de café", Descripcion = "Una descripción válida", CategoriaId = 1, Precio = precio }), $"precio de producto inválido: {precio}");
 Exigir(Valido(new ProductoVM { Nombre = "Licor de café", Descripcion = "Una descripción válida", CategoriaId = 1, Precio = 0.01m }), "producto válido con precio mínimo");
-foreach (var correo in new[] { "", "   ", "sin-arroba", ".", "@@" })
+foreach (var correo in new[] { "", "   ", "sin-arroba", ".", "@@", "000000.00@0000.000", "ana@dominio..com" })
     Exigir(!Valido(new CuentaPersonalVM { Nombre = "Persona", Correo = correo, Clave = "ClaveDePrueba123", Rol = "Empleado" }), $"correo inválido: '{correo}'");
 Exigir(!Valido(new CuentaPersonalVM { Nombre = "Persona", Correo = "personal@example.com", Clave = "corta", Rol = "Empleado" }), "contraseña corta");
+Exigir(!Valido(new CuentaPersonalVM { Nombre = "Ana123", Correo = "ana@example.com", Clave = "Clave de prueba #12", Rol = "Empleado" }), "nombre de persona con cifras");
+Exigir(Valido(new CuentaPersonalVM { Nombre = "María-José D’Ávila", Correo = "ana+ventas@example.com", Clave = "Clave de prueba #12", Rol = "Empleado" }), "nombre con tildes y correo válido con etiqueta");
+Exigir(!ValidacionTienda.EsTelefono("999999999") && ValidacionTienda.EsTelefono("+51994040462"), "teléfono válido y rechazo de cifras idénticas");
 Exigir(Valido(new AjustesTienda { PrecioCombo = 0, PrecioComboCremas = 0 }), "cero permitido para ocultar cajas");
 Exigir(!Valido(new AjustesTienda { PrecioCombo = -1 }), "precio de caja negativo");
 Exigir(!Valido(new AjustesTienda { PrecioCombo = 10000.01m }), "precio de caja por encima del límite");

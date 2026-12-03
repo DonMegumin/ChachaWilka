@@ -181,8 +181,8 @@ public class AdministracionController(AppDbContext db, IPasswordHasher<Usuario> 
     {
         if (!ModelState.IsValid)
             return Mensaje(nameof(Categorias), "Revisa los datos de la categoría.", true);
-        if (string.IsNullOrWhiteSpace(nombre) || nombre.Trim().Length is < 3 or > 50 || nombre.Count(char.IsLetter) < 2)
-            return Mensaje(nameof(Categorias), "La categoría debe tener entre 3 y 50 caracteres e incluir al menos dos letras.", true);
+        if (string.IsNullOrWhiteSpace(nombre) || nombre.Trim().Length is < 3 or > 50 || !ValidacionTienda.EsNombreCatalogo(nombre.Trim()))
+            return Mensaje(nameof(Categorias), "La categoría debe tener entre 3 y 50 caracteres. Usa letras y signos habituales como guiones y paréntesis.", true);
         nombre = nombre.Trim();
         if (await db.categorias.AnyAsync(c => c.Nombre_Categoria == nombre && c.Id_Categoria != id))
             return Mensaje(nameof(Categorias), "Ya existe una categoría con ese nombre.", true);
@@ -202,7 +202,7 @@ public class AdministracionController(AppDbContext db, IPasswordHasher<Usuario> 
     [HttpPost]
     public async Task<IActionResult> Stock(int id, int cantidad, string? motivo)
     {
-        if (!ModelState.IsValid || cantidad == 0 || cantidad is < -100000 or > 100000 || string.IsNullOrWhiteSpace(motivo) || motivo.Trim().Length > 200)
+        if (!ModelState.IsValid || cantidad == 0 || cantidad is < -100000 or > 100000 || !ValidacionTienda.EsTexto(motivo, 200))
             return Mensaje(nameof(Catalogo), "Indica una cantidad distinta de cero y un motivo de hasta 200 caracteres.", true);
         var producto = await db.productos.FindAsync(id);
         if (producto is null)
@@ -210,7 +210,7 @@ public class AdministracionController(AppDbContext db, IPasswordHasher<Usuario> 
         if ((long)producto.Stock + cantidad < producto.Reservado || (long)producto.Stock + cantidad > 1_000_000)
             return Mensaje(nameof(Catalogo), "El ajuste debe conservar las reservas y no superar el límite de existencias.", true);
         producto.Stock += cantidad;
-        pedidos.Movimiento(id, null, Actor, cantidad, 0, motivo.Trim());
+        pedidos.Movimiento(id, null, Actor, cantidad, 0, motivo!.Trim());
         return await GuardarAsync(nameof(Catalogo), "Existencias actualizadas.");
     }
 
@@ -218,7 +218,7 @@ public class AdministracionController(AppDbContext db, IPasswordHasher<Usuario> 
         .OrderBy(u => u.Nombre).ToListAsync());
 
     [HttpGet]
-    public IActionResult CuentaPersonal() => View();
+    public IActionResult CuentaPersonal() => View(new CuentaPersonalVM());
 
     [HttpGet]
     public async Task<IActionResult> EditarCuenta(int id)
@@ -230,13 +230,18 @@ public class AdministracionController(AppDbContext db, IPasswordHasher<Usuario> 
     [HttpPost]
     public async Task<IActionResult> CrearPersonal(CuentaPersonalVM modelo)
     {
-        if (!ModelState.IsValid || modelo.Rol is not (RolesTienda.Empleado or RolesTienda.Administrador))
-            return Mensaje(nameof(Usuarios), "Revisa el nombre, el correo, el rol y que la clave tenga al menos 12 caracteres.", true);
+        if (modelo.Rol is not (RolesTienda.Empleado or RolesTienda.Administrador))
+            ModelState.AddModelError(nameof(modelo.Rol), "Elige Empleado o Administrador.");
+        if (!ModelState.IsValid)
+            return View(nameof(CuentaPersonal), modelo);
 
         var correo = modelo.Correo.Trim();
         var normalizado = correo.ToUpperInvariant();
         if (await db.usuarios.AnyAsync(u => u.TieneHash && u.CorreoNormalizado == normalizado))
-            return Mensaje(nameof(Usuarios), "El correo ya está registrado.", true);
+        {
+            ModelState.AddModelError(nameof(modelo.Correo), "El correo ya está registrado.");
+            return View(nameof(CuentaPersonal), modelo);
+        }
         var rol = await db.roles.FirstOrDefaultAsync(r => r.Nombre_Rol == modelo.Rol);
         if (rol is null)
             return Mensaje(nameof(Usuarios), "Inicializa los roles antes de crear personal.", true);
@@ -335,8 +340,8 @@ public class AdministracionController(AppDbContext db, IPasswordHasher<Usuario> 
             if (ModelState.TryGetValue(campo, out var valor) && string.IsNullOrWhiteSpace(valor.AttemptedValue))
                 ModelState.Remove(campo);
         }
-        if ((!string.IsNullOrWhiteSpace(modelo.Yape) && (modelo.Yape.Length != 9 || !modelo.Yape.All(char.IsAsciiDigit))) ||
-            (!string.IsNullOrWhiteSpace(modelo.WhatsApp) && (modelo.WhatsApp.Length < 8 || !modelo.WhatsApp.All(char.IsAsciiDigit))))
+        if ((!string.IsNullOrWhiteSpace(modelo.Yape) && (modelo.Yape.Length != 9 || modelo.Yape[0] != '9' || !modelo.Yape.All(char.IsAsciiDigit) || !ValidacionTienda.TieneCifrasDistintas(modelo.Yape))) ||
+            (!string.IsNullOrWhiteSpace(modelo.WhatsApp) && (modelo.WhatsApp.Length is < 8 or > 15 || modelo.WhatsApp[0] == '0' || !modelo.WhatsApp.All(char.IsAsciiDigit) || !ValidacionTienda.TieneCifrasDistintas(modelo.WhatsApp))))
             ModelState.AddModelError("", "Usa 9 dígitos para Yape y solo dígitos con código de país para WhatsApp.");
         if (string.IsNullOrWhiteSpace(modelo.Direccion))
             ModelState.AddModelError(nameof(modelo.Direccion), "Ingresa la dirección de recojo.");

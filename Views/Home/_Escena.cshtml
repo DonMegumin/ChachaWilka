@@ -1,28 +1,69 @@
+@model PortadaVM
+@{
+    var seleccion = new[] {
+        (Referencia: "licor-aguaymanto", Sabor: "Aguaymanto", Campana: "aguaymanto", Fondo: "verde"),
+        (Referencia: "licor-maracuya", Sabor: "Maracuyá", Campana: "", Fondo: "ambar"),
+        (Referencia: "licor-mora", Sabor: "Mora", Campana: "", Fondo: "mora"),
+        (Referencia: "crema-cafe", Sabor: "Café", Campana: "cafe", Fondo: "cafe"),
+        (Referencia: "crema-lucuma", Sabor: "Lúcuma", Campana: "", Fondo: "lucuma")
+    };
+    var destacados = (from sabor in seleccion
+                      join producto in Model.Productos on sabor.Referencia equals producto.ReferenciaCatalogo
+                      select (sabor, producto)).ToArray();
+}
 <section class="escena" aria-label="Licores y cremas de Chachapoyas" data-escena>
     <h1 class="solo-lectura">ChachaWillka · Licores y cremas artesanales de Chachapoyas</h1>
-    @foreach (var sabor in new[] {
-        (Foto: "aguaymanto", Nombre: "Aguaymanto", Tipo: "Licores", Inicio: "Chachapoyas,", Final: "en una botella.", Descripcion: "Aguaymanto de notas ácidas y frutales. Descubre los licores artesanales de nuestra colección."),
-        (Foto: "cafe", Nombre: "Café", Tipo: "Cremas", Inicio: "El carácter", Final: "del café.", Descripcion: "Café intenso y textura cremosa. Explora la colección de cremas artesanales de ChachaWillka.")
-    })
+    @for (var indice = 0; indice < destacados.Length; indice++)
     {
-        var primera = sabor.Tipo == "Licores";
-        <article class="escena-slide @(primera ? "actual" : null)" inert="@(!primera)" aria-hidden="@(!primera ? "true" : null)" data-slide>
-            <picture class="escena-imagen">
-                <source media="(max-width: 680px)" srcset="@Url.Content($"~/images/chachawillka/escena-{sabor.Foto}-movil.webp")" />
-                <img src="@Url.Content($"~/images/chachawillka/escena-{sabor.Foto}.webp")" fetchpriority="@(primera ? "high" : "low")" width="1536" height="1024" alt="Botella ChachaWillka de @sabor.Nombre con sus ingredientes" />
+        var (sabor, producto) = destacados[indice];
+        var primera = indice == 0;
+        var categoria = producto.Categorias?.Nombre_Categoria ?? producto.Categoria;
+        var usaCampana = sabor.Campana.Length > 0;
+        <article class="escena-slide escena-@sabor.Fondo @(primera ? "actual" : null)" inert="@(!primera)" aria-hidden="@(!primera ? "true" : null)" data-slide>
+            <picture class="escena-imagen @(usaCampana ? null : "escena-imagen-producto")">
+                @if (usaCampana)
+                {
+                    <source media="(max-width: 680px)" srcset="@Url.Content($"~/images/chachawillka/escena-{sabor.Campana}-movil.webp")" />
+                    <img src="@Url.Content($"~/images/chachawillka/escena-{sabor.Campana}.webp")" fetchpriority="@(primera ? "high" : "low")" width="1536" height="1024" alt="@producto.Nombre" />
+                }
+                else
+                {
+                    <img src="@Url.Content($"~/images/chachawillka/{sabor.Referencia}.jpg")" fetchpriority="@(primera ? "high" : "low")" width="640" height="585" alt="@producto.Nombre" />
+                }
             </picture>
             <div class="escena-copy">
-                <h2><span class="escena-linea"><span>@sabor.Inicio</span></span> <em class="escena-linea"><span>@sabor.Final</span></em></h2>
-                <p>@sabor.Descripcion</p>
+                <span class="escena-origen">@categoria · CHACHAPOYAS</span>
+                <h2><span class="escena-linea"><span>@(categoria == CatalogoMarca.Cremas ? "Crema de" : categoria == CatalogoMarca.Licores ? "Licor de" : categoria)</span></span> <em class="escena-linea"><span>@sabor.Sabor</span></em></h2>
+                <p>@producto.Descripcion</p>
                 <div class="escena-acciones">
-                    <a class="boton boton-lima" asp-action="Coleccion" asp-route-categoria="@sabor.Tipo">Explorar @sabor.Tipo.ToLowerInvariant() <span class="flecha" aria-hidden="true"></span></a>
+                    <a class="boton boton-lima" asp-action="Coleccion" asp-route-categoria="@categoria">Explorar @categoria.ToLowerInvariant() <span class="flecha" aria-hidden="true"></span></a>
                     <a class="enlace-escena" asp-action="Cajas">Ver cajas</a>
                 </div>
             </div>
         </article>
     }
-    <div class="escena-selector" aria-label="Cambiar sabor de portada" hidden>
-        <button type="button" aria-pressed="true" data-escena-indice="0"><img src="~/images/chachawillka/licor-aguaymanto.jpg" width="64" height="64" alt="" /><span>Aguaymanto</span></button>
-        <button type="button" aria-pressed="false" data-escena-indice="1"><img src="~/images/chachawillka/crema-cafe.jpg" width="64" height="64" alt="" /><span>Café</span></button>
-    </div>
+    @if (destacados.Length == 0)
+    {
+        <article class="escena-slide actual">
+            <picture class="escena-imagen"><img src="~/images/chachawillka/coleccion-1536.webp" width="1536" height="1024" fetchpriority="high" alt="" /></picture>
+            <div class="escena-copy">
+                <h2>Licores y cremas <em>de Chachapoyas.</em></h2>
+                <p>Descubre la colección artesanal de ChachaWillka.</p>
+                <a class="boton boton-lima" asp-action="Coleccion">Ver catálogo <span class="flecha" aria-hidden="true"></span></a>
+            </div>
+        </article>
+    }
+    @if (destacados.Length > 1)
+    {
+        <div class="escena-destacados" hidden>
+            <p id="sabores-destacados">Sabores destacados</p>
+            <div class="escena-selector" role="group" aria-labelledby="sabores-destacados">
+                @for (var indice = 0; indice < destacados.Length; indice++)
+                {
+                    var (sabor, _) = destacados[indice];
+                    <button type="button" aria-pressed="@(indice == 0 ? "true" : "false")" data-escena-indice="@indice"><img src="@Url.Content($"~/images/chachawillka/{sabor.Referencia}.jpg")" width="64" height="64" alt="" /><span>@sabor.Sabor</span></button>
+                }
+            </div>
+        </div>
+    }
 </section>

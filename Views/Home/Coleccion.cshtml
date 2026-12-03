@@ -9,6 +9,13 @@
         _ => ("general", Model.Categoria, "Explora los sabores de esta colección.", Model.Productos.FirstOrDefault(p => !string.IsNullOrWhiteSpace(p.Imagen))?.Imagen)
     };
 }
+<nav class="marco categorias-catalogo" aria-label="Categorías del catálogo">
+    <a asp-action="Coleccion" aria-current="@(Model.Categoria == null ? "page" : null)">Todos</a>
+    @foreach (var categoria in Model.Categorias.OrderBy(c => c == CatalogoMarca.Licores ? 0 : c == CatalogoMarca.Cremas ? 1 : 2))
+    {
+        <a asp-action="Coleccion" asp-route-categoria="@categoria" aria-current="@(Model.Categoria == categoria ? "page" : null)">@categoria</a>
+    }
+</nav>
 <header class="capitulo capitulo-@tema">
     @if (Model.Categoria == null)
     {
