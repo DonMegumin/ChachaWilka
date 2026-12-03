@@ -2,10 +2,10 @@
 @{
     var seleccion = new[] {
         (Referencia: "licor-aguaymanto", Sabor: "Aguaymanto", Campana: "aguaymanto", Fondo: "verde"),
-        (Referencia: "licor-maracuya", Sabor: "Maracuyá", Campana: "", Fondo: "ambar"),
-        (Referencia: "licor-mora", Sabor: "Mora", Campana: "", Fondo: "mora"),
+        (Referencia: "licor-maracuya", Sabor: "Maracuyá", Campana: "maracuya", Fondo: "ambar"),
+        (Referencia: "licor-mora", Sabor: "Mora", Campana: "mora", Fondo: "mora"),
         (Referencia: "crema-cafe", Sabor: "Café", Campana: "cafe", Fondo: "cafe"),
-        (Referencia: "crema-lucuma", Sabor: "Lúcuma", Campana: "", Fondo: "lucuma")
+        (Referencia: "crema-lucuma", Sabor: "Lúcuma", Campana: "lucuma", Fondo: "lucuma")
     };
     var destacados = (from sabor in seleccion
                       join producto in Model.Productos on sabor.Referencia equals producto.ReferenciaCatalogo
@@ -18,18 +18,10 @@
         var (sabor, producto) = destacados[indice];
         var primera = indice == 0;
         var categoria = producto.Categorias?.Nombre_Categoria ?? producto.Categoria;
-        var usaCampana = sabor.Campana.Length > 0;
         <article class="escena-slide escena-@sabor.Fondo @(primera ? "actual" : null)" inert="@(!primera)" aria-hidden="@(!primera ? "true" : null)" data-slide>
-            <picture class="escena-imagen @(usaCampana ? null : "escena-imagen-producto")">
-                @if (usaCampana)
-                {
-                    <source media="(max-width: 680px)" srcset="@Url.Content($"~/images/chachawillka/escena-{sabor.Campana}-movil.webp")" />
-                    <img src="@Url.Content($"~/images/chachawillka/escena-{sabor.Campana}.webp")" fetchpriority="@(primera ? "high" : "low")" width="1536" height="1024" alt="@producto.Nombre" />
-                }
-                else
-                {
-                    <img src="@Url.Content($"~/images/chachawillka/{sabor.Referencia}.jpg")" fetchpriority="@(primera ? "high" : "low")" width="640" height="585" alt="@producto.Nombre" />
-                }
+            <picture class="escena-imagen">
+                <source media="(max-width: 680px)" srcset="@Url.Content($"~/images/chachawillka/escena-{sabor.Campana}-movil.webp")" />
+                <img src="@Url.Content($"~/images/chachawillka/escena-{sabor.Campana}.webp")" fetchpriority="@(primera ? "high" : "low")" width="1536" height="1024" alt="@producto.Nombre" />
             </picture>
             <div class="escena-copy">
                 <span class="escena-origen">@categoria · CHACHAPOYAS</span>
