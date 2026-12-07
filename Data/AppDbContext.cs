@@ -34,6 +34,8 @@ public class AppDbContext(DbContextOptions<AppDbContext> options) : DbContext(op
         modelBuilder.Entity<Pedido>().HasIndex(p => p.Codigo).IsUnique();
         modelBuilder.Entity<Pedido>().HasIndex(p => new { p.Id_Usuario, p.ClaveConfirmacion }).IsUnique();
         modelBuilder.Entity<Pedido>().HasIndex(p => new { p.Situacion, p.Creado });
+        modelBuilder.Entity<Pedido>().HasIndex(p => new { p.Situacion, p.ReservaHasta })
+            .HasFilter("[ReservaHasta] IS NOT NULL");
         modelBuilder.Entity<Pedido>().HasMany(p => p.Historial).WithOne().HasForeignKey(e => e.PedidoId);
         modelBuilder.Entity<Pago>().HasOne(p => p.Usuarios).WithMany(u => u.Pagos).HasForeignKey(p => p.Id_Usuario).OnDelete(DeleteBehavior.NoAction);
         modelBuilder.Entity<Pago>().HasOne(p => p.Pedidos).WithMany(o => o.Pagos).HasForeignKey(p => p.Id_Pedido);

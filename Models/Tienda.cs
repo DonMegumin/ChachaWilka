@@ -14,7 +14,7 @@ public static class RolesTienda
 
 public enum EstadoPedido
 {
-    Historico, PendientePago, EnRevision, Confirmado, EnPreparacion, ListoRecojo, Retirado, Cancelado
+    Historico, PendientePago, EnRevision, Confirmado, EnPreparacion, ListoRecojo, Retirado, Cancelado, Vencido
 }
 
 public enum EstadoPago
@@ -31,6 +31,7 @@ public static class EtiquetasTienda
         EstadoPedido.EnRevision => "Pago en revisión",
         EstadoPedido.EnPreparacion => "En preparación",
         EstadoPedido.ListoRecojo => "Listo para recoger",
+        EstadoPedido.Vencido => "Reserva vencida",
         _ => estado.ToString()
     };
 
@@ -44,8 +45,9 @@ public static class EtiquetasTienda
 
 public sealed class AjustesTienda
 {
-    public int Id { get; set; } = 1;
-    [StringLength(20)] public string Yape { get; set; } = "994040462";
+    public const int IdTienda = 1;
+    public int Id { get; set; } = IdTienda;
+    [StringLength(20)] public string Yape { get; set; } = "";
     [StringLength(80), NombrePersona] public string TitularYape { get; set; } = "";
     [StringLength(120), TextoTienda(120)] public string Horario { get; set; } = "Lun–sáb, 10:00 a. m.–6:00 p. m. (por confirmar)";
     [StringLength(150), TextoTienda(150, 3)] public string Direccion { get; set; } = "Jr. Recreo 437, Chachapoyas";

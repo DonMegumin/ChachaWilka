@@ -12,5 +12,5 @@
     <div class="historia-montanas" aria-hidden="true"></div>
 </section>
 <partial name="_EntradaCatalogo" model="Model" />
-<partial name="_Cajas" model="(Model.Ajustes, Model.Disponible)" />
+<partial name="_Cajas" model="new CatalogoCajasVM(Model.Ajustes, Model.Productos, Model.Disponible)" />
 <partial name="_Recojo" model="Model.Ajustes" />

@@ -21,6 +21,11 @@ builder.Services.AddScoped<SesionCuenta>();
 builder.Services.AddScoped<CarritoTienda>();
 builder.Services.AddScoped<PedidosTienda>();
 builder.Services.AddScoped<InicializadorTienda>();
+builder.Services.AddSingleton(TimeProvider.System);
+builder.Services.AddOptions<OpcionesReserva>().BindConfiguration("Tienda:Reserva")
+    .Validate(opciones => opciones.Minutos is >= 1 and <= 1440, "El plazo de reserva debe ser de 1 a 1440 minutos.")
+    .ValidateOnStart();
+builder.Services.AddHostedService<ReservasPendientes>();
 builder.Services.AddDistributedMemoryCache();
 builder.Services.AddSession(options =>
 {

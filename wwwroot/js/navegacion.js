@@ -17,13 +17,34 @@
         const { signal } = cicloVista;
         const caja = principal.querySelector("[data-combo]");
         const confirmar = principal.querySelector("[data-enviar]");
+        const copiarYape = principal.querySelector("[data-copiar-yape]");
         const coleccion = principal.querySelector(".coleccion");
         const escena = principal.querySelector("[data-escena]");
         if (caja) iniciarCaja(caja, signal);
         if (confirmar) iniciarConfirmacion(confirmar, signal);
+        if (copiarYape) iniciarCopiaYape(copiarYape, signal);
         if (coleccion) iniciarColeccion(principal, coleccion, signal);
         if (escena) iniciarEscena(escena);
         observarMovimiento(principal, signal);
+    }
+
+    function iniciarCopiaYape(boton, signal) {
+        const numero = principal.querySelector("#numero-yape");
+        const estado = principal.querySelector("[data-copia-yape]");
+        boton.hidden = false;
+        boton.addEventListener("click", async () => {
+            try {
+                await navigator.clipboard.writeText(numero.textContent.trim());
+                estado.textContent = "Número copiado.";
+            } catch {
+                const seleccion = window.getSelection();
+                const rango = document.createRange();
+                rango.selectNodeContents(numero);
+                seleccion?.removeAllRanges();
+                seleccion?.addRange(rango);
+                estado.textContent = "Selecciona y copia el número de Yape manualmente.";
+            }
+        }, { signal });
     }
     iniciarVista();
 

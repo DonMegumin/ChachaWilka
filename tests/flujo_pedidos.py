@@ -16,6 +16,8 @@ URL = os.environ.get("TIENDA_QA_URL", "http://127.0.0.1:5283").rstrip("/")
 if urlsplit(URL).hostname not in {"127.0.0.1", "localhost", "::1"}:
     raise SystemExit("La prueba modifica datos ficticios y solo admite una aplicación en loopback.")
 CLAVE = "Tienda-Prueba-Automatizada!041"
+YAPE_INICIAL = "900000001"
+YAPE_ACTUALIZADO = "900000002"
 LOTE = uuid4().hex[:10]
 HOY = datetime.now(timezone(timedelta(hours=-5))).date().isoformat()
 
@@ -83,6 +85,23 @@ def ingresar(cliente, correo, clave):
     return enviar(cliente, pagina(cliente, "/Login/Login"), "/Login/Login", {"Correo": correo, "Contraseña": clave})
 
 
+def configurar_yape(admin, numero, titular):
+    ruta = "/Administracion/Ajustes"
+    formulario = pagina(admin, ruta)
+    campos = Campos(formulario).valores
+    verificar(enviar(admin, formulario, ruta, {
+        "versionActual": campos["versionActual"],
+        "Yape": numero,
+        "TitularYape": titular,
+        "Direccion": campos["Direccion"],
+        "Horario": campos["Horario"],
+        "WhatsApp": campos["WhatsApp"],
+        "PrecioCombo": "100",
+        "PrecioComboCremas": "120",
+        "PermitirRepeticiones": "false",
+    }), "Ajustes guardados")
+
+
 def registrar(cliente, correo, nacimiento):
     return enviar(cliente, pagina(cliente, "/Login/Registro"), "/Login/Registro", {
         "Nombre": "Cliente de prueba", "Correo": correo, "Telefono": "999000000", "Nacimiento": nacimiento,
@@ -137,6 +156,7 @@ def ejecutar():
     assert "Licor de Aguaymanto" not in pagina(cliente, "/Home/Coleccion?categoria=Cremas")
 
     verificar(ingresar(admin, os.environ["TIENDA_QA_ADMIN_CORREO"], os.environ["TIENDA_QA_ADMIN_CLAVE"]), "Catálogo e inventario")
+    configurar_yape(admin, YAPE_INICIAL, "Titular de prueba")
     catalogo = pagina(admin, "/Administracion/Catalogo")
     licores = re.findall(r'href="/Administracion/Producto/(\d+)">Licor de ', catalogo)
     assert len(licores) >= 4, "Faltan licores para probar la caja."
@@ -170,10 +190,17 @@ def ejecutar():
     cesta = pagina(cliente, "/Cesta")
     campos = Campos(cesta).valores
     confirmacion = {nombre: campos[nombre] for nombre in ("clave", "totalCentimos")}
-    ruta, detalle = verificar(enviar(cliente, cesta, "/Cesta/Confirmar", confirmacion), "Pendiente de pago", "994040462")
+    ruta, detalle = verificar(enviar(cliente, cesta, "/Cesta/Confirmar", confirmacion),
+                              "Pendiente de pago", YAPE_INICIAL, "Titular de prueba")
     pedido = ruta.rsplit("/", maxsplit=1)[-1]
     assert pedido.isdigit(), f"Ruta de pedido inesperada: {ruta}"
     assert enviar(cliente, cesta, "/Cesta/Confirmar", confirmacion)[1] == ruta, "Se duplicó la confirmación."
+    configurar_yape(admin, "", "")
+    detalle = pagina(cliente, ruta)
+    assert YAPE_INICIAL in detalle and "Enviar a revisión" in detalle, "El pedido perdió sus instrucciones de pago."
+    configurar_yape(admin, YAPE_ACTUALIZADO, "Titular actualizado")
+    detalle = pagina(cliente, ruta)
+    assert YAPE_INICIAL in detalle and YAPE_ACTUALIZADO not in detalle, "Cambió el destinatario del pedido."
 
     correo_otro = f"otro-{LOTE}@example.invalid"
     verificar(registrar(otro, correo_otro, "1990-01-01"), "Tu cuenta está lista")

@@ -1,7 +1,6 @@
 @model LoginVM
 @{ ViewData["Title"] = "Ingresar"; }
 <section class="marco pagina acceso" data-entrada-formulario>
-    <figure class="acceso-foto"><img src="~/images/chachawillka/escena-aguaymanto.webp" alt="Licor de aguaymanto de ChachaWillka" width="640" height="383" /></figure>
     <div class="panel">
         <h1>Ingresa a tu cuenta</h1>
         <form asp-action="Login" method="post" class="formulario">
@@ -17,4 +16,10 @@
         </form>
         <p>¿Primera vez? <a class="subrayado" asp-action="Registro">Crea una cuenta.</a></p>
     </div>
+    <figure class="acceso-foto">
+        <picture>
+            <source media="(max-width: 680px)" srcset="@Url.Content("~/images/chachawillka/escena-aguaymanto-movil.webp")" />
+            <img src="~/images/chachawillka/escena-aguaymanto.webp" alt="" width="1536" height="1024" loading="lazy" decoding="async" />
+        </picture>
+    </figure>
 </section>

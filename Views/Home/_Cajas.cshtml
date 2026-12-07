@@ -1,9 +1,9 @@
-@model ValueTuple<AjustesTienda, bool>
+@model CatalogoCajasVM
 @{
     var personal = User.IsInRole(RolesTienda.Administrador) || User.IsInRole(RolesTienda.Empleado);
     var cajas = new[] {
-        (Nombre: "Licores", Foto: "caja-licores.webp", Precio: Model.Item1.PrecioCombo),
-        (Nombre: "Cremas", Foto: "caja-cremas.webp", Precio: Model.Item1.PrecioComboCremas)
+        (Nombre: CatalogoMarca.Licores, Foto: "caja-licores.webp", Precio: Model.Ajustes.PrecioCombo),
+        (Nombre: CatalogoMarca.Cremas, Foto: "caja-cremas.webp", Precio: Model.Ajustes.PrecioComboCremas)
     }.Where(c => c.Precio > 0).ToArray();
 }
 <section class="cajas" id="cajas" aria-labelledby="cajas-titulo">
@@ -12,6 +12,10 @@
             <h2 id="cajas-titulo">Arma <em>tu caja.</em></h2>
             @if (ViewData["Portada"] is true) { <a class="enlace-flecha" asp-controller="Home" asp-action="Cajas">Ver las cajas <span class="flecha" aria-hidden="true"></span></a> }
         </div>
+        @if (!Model.Disponible)
+        {
+            <p>Por el momento no podemos comprobar las existencias.</p>
+        }
         <div class="cajas-lista" data-revelar="tarjetas">
             @if (cajas.Length == 0)
             {
@@ -29,7 +33,11 @@
                             <h3>Caja de @caja.Nombre.ToLowerInvariant()</h3>
                             <p>4 botellas · S/ @caja.Precio.ToString("0.00", System.Globalization.CultureInfo.InvariantCulture)</p>
                         </div>
-                        @if (Model.Item2 && !personal)
+                        @if (Model.Disponible && !Model.PuedeArmar(caja.Nombre))
+                        {
+                            <p>Caja no disponible por ahora.</p>
+                        }
+                        else if (Model.Disponible && !personal)
                         {
                             <a class="boton boton-linea" asp-controller="Cesta" asp-action="Combo" asp-route-categoria="@caja.Nombre"
                                aria-label="Armar caja de @caja.Nombre.ToLowerInvariant()">Armar caja <span class="flecha" aria-hidden="true"></span></a>

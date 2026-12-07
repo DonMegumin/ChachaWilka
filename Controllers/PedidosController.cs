@@ -10,7 +10,7 @@ using Microsoft.EntityFrameworkCore;
 namespace ChachaWilka.Controllers;
 
 [Authorize]
-public class PedidosController(AppDbContext db, PedidosTienda pedidos) : Controller
+public class PedidosController(AppDbContext db, PedidosTienda pedidos, TimeProvider reloj) : Controller
 {
     private int Actor => int.Parse(User.FindFirstValue(ClaimTypes.NameIdentifier)!);
     private bool Personal => User.IsInRole(RolesTienda.Empleado) || User.IsInRole(RolesTienda.Administrador);
@@ -29,7 +29,8 @@ public class PedidosController(AppDbContext db, PedidosTienda pedidos) : Control
             return NotFound();
         var pagos = await db.pagos.AsNoTracking().Where(p => p.Id_Pedido == id).OrderByDescending(p => p.Id_Pago)
             .Select(p => new IntentoPago(p.Id_Pago, p.Referencia, p.FechaPago, p.Monto, p.Situacion, p.Evidencia != null, p.Motivo)).ToListAsync();
-        return View(new DetallePedidoVM(pedido, await db.Ajustes.AsNoTracking().SingleOrDefaultAsync() ?? new(), pagos, Personal));
+        var ajustes = await db.Ajustes.AsNoTracking().SingleOrDefaultAsync(a => a.Id == AjustesTienda.IdTienda) ?? new();
+        return View(new DetallePedidoVM(pedido, ajustes, pagos, Personal, reloj.GetUtcNow()));
     }
 
     [Authorize(Roles = RolesTienda.Cliente), HttpPost]
