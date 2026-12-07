@@ -326,7 +326,8 @@ public class AdministracionController(AppDbContext db, IPasswordHasher<Usuario> 
     }
 
     [HttpGet]
-    public async Task<IActionResult> Ajustes() => View(await db.Ajustes.AsNoTracking().SingleOrDefaultAsync() ?? new AjustesTienda());
+    public async Task<IActionResult> Ajustes() => View(
+        await db.Ajustes.AsNoTracking().SingleOrDefaultAsync(a => a.Id == AjustesTienda.IdTienda) ?? new AjustesTienda());
 
     [HttpPost]
     public async Task<IActionResult> Ajustes(AjustesTienda modelo, string? versionActual)
@@ -353,10 +354,10 @@ public class AdministracionController(AppDbContext db, IPasswordHasher<Usuario> 
             return View(modelo);
         }
 
-        var ajustes = await db.Ajustes.FindAsync(1);
+        var ajustes = await db.Ajustes.FindAsync(AjustesTienda.IdTienda);
         if (ajustes is null)
         {
-            modelo.Id = 1;
+            modelo.Id = AjustesTienda.IdTienda;
             modelo.Yape ??= "";
             modelo.TitularYape ??= "";
             modelo.WhatsApp ??= "";

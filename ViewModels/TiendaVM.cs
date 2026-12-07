@@ -7,11 +7,26 @@ namespace ChachaWilka.ViewModels;
 
 public sealed record PortadaVM(IReadOnlyList<Producto> Productos, IReadOnlyList<string> Categorias,
     AjustesTienda Ajustes, string? Categoria, bool Disponible);
-public sealed record ComboVM(string Categoria, IReadOnlyList<Producto> Productos, decimal Precio, bool Repeticiones);
+public sealed record CatalogoCajasVM(AjustesTienda Ajustes, IReadOnlyList<Producto> Productos, bool Disponible)
+{
+    public bool PuedeArmar(string categoria) => Disponible &&
+        CarritoTienda.HaySaboresParaCaja(Productos.Where(p => p.Categorias.Nombre_Categoria == categoria), Ajustes.PermitirRepeticiones);
+}
+
+public sealed record ComboVM(string Categoria, IReadOnlyList<Producto> Productos, decimal Precio, bool Repeticiones)
+{
+    public bool PuedeArmar => Precio > 0 && CarritoTienda.HaySaboresParaCaja(Productos, Repeticiones);
+}
 public sealed record CestaVM(CarritoCalculado Carrito, AjustesTienda Ajustes);
 public sealed record PedidoResumen(int Id, string? Codigo, DateOnly Fecha, decimal Total, EstadoPedido Estado, string? Cliente);
 public sealed record IntentoPago(int Id, string? Referencia, DateOnly Fecha, decimal Total, EstadoPago Estado, bool Evidencia, string? Motivo);
-public sealed record DetallePedidoVM(Pedido Pedido, AjustesTienda Ajustes, IReadOnlyList<IntentoPago> Pagos, bool Personal);
+public sealed record DetallePedidoVM(Pedido Pedido, AjustesTienda Ajustes, IReadOnlyList<IntentoPago> Pagos, bool Personal,
+    DateTimeOffset Ahora)
+{
+    public bool PlazoVencido => Pedido.Situacion == EstadoPedido.Vencido ||
+        (Pedido.Situacion == EstadoPedido.PendientePago && Pedido.ReservaHasta <= Ahora);
+    public bool PuedePagar => !Personal && Pedido.Situacion == EstadoPedido.PendientePago && !PlazoVencido;
+}
 
 public sealed class PagoVM
 {

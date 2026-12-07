@@ -57,7 +57,7 @@ public sealed class InicializadorTienda(AppDbContext db, IConfiguration config, 
             db.productos.Add(producto);
         }
 
-        if (!await db.Ajustes.AnyAsync())
+        if (!await db.Ajustes.AnyAsync(a => a.Id == AjustesTienda.IdTienda))
             db.Ajustes.Add(new AjustesTienda());
 
         if (!string.IsNullOrWhiteSpace(correo) && !await db.usuarios.AnyAsync(u => u.Activo && u.TieneHash &&

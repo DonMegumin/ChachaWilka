@@ -1,8 +1,6 @@
 @model ComboVM
 @{
     ViewData["Title"] = "Armar caja";
-    var puedeArmar = Model.Precio > 0 && Model.Productos.Count >= (Model.Repeticiones ? 1 : 4)
-        && Model.Productos.Sum(p => p.Disponible) >= 4;
     var nombre = Model.Categoria.ToLowerInvariant();
     var fotoCaja = Model.Categoria == CatalogoMarca.Cremas ? "caja-cremas.webp" : "caja-licores.webp";
 }
@@ -19,7 +17,7 @@
             <p class="precio-destacado">S/ @Model.Precio.ToString("0.00")</p>
         }
     </header>
-    @if (puedeArmar)
+    @if (Model.PuedeArmar)
     {
         <form asp-action="AgregarCombo" method="post" class="configurador" data-combo data-repeticiones="@Model.Repeticiones.ToString().ToLowerInvariant()">
             <input type="hidden" name="categoria" value="@Model.Categoria" />

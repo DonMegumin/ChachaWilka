@@ -9,7 +9,7 @@ using Microsoft.EntityFrameworkCore;
 
 namespace ChachaWilka.Controllers;
 
-public class HomeController(AppDbContext db, ILogger<HomeController> logger) : Controller
+public class HomeController(AppDbContext db, CarritoTienda carrito, ILogger<HomeController> logger) : Controller
 {
     public Task<IActionResult> Index(string? categoria, bool soloColeccion = false) =>
         !soloColeccion && !string.IsNullOrWhiteSpace(categoria)
@@ -21,14 +21,30 @@ public class HomeController(AppDbContext db, ILogger<HomeController> logger) : C
 
     public async Task<IActionResult> Cajas()
     {
-        var (ajustes, disponible) = await LeerAjustes();
-        return View((ajustes, disponible));
+        try
+        {
+            var ajustes = await ConsultarAjustes();
+            var sabores = await carrito.SaboresParaCajas().Include(p => p.Categorias).ToListAsync();
+            return View(new CatalogoCajasVM(ajustes, sabores, true));
+        }
+        catch (SqlException ex)
+        {
+            logger.LogWarning("No se pudo comprobar la disponibilidad de cajas ({Codigo}).", ex.Number);
+            return View(new CatalogoCajasVM(new(), [], false));
+        }
     }
 
     public async Task<IActionResult> Recojo()
     {
-        var (ajustes, _) = await LeerAjustes();
-        return View(ajustes);
+        try
+        {
+            return View(await ConsultarAjustes());
+        }
+        catch (SqlException ex)
+        {
+            logger.LogWarning("Mostrando los ajustes iniciales por falta de SQL Server ({Codigo}).", ex.Number);
+            return View(new AjustesTienda());
+        }
     }
 
     private async Task<IActionResult> MostrarCatalogo(string? categoria, bool soloColeccion, bool completo)
@@ -43,7 +59,7 @@ public class HomeController(AppDbContext db, ILogger<HomeController> logger) : C
             if (elegida != null)
                 productos = productos.Where(p => p.Categorias.Nombre_Categoria == elegida);
             portada = new PortadaVM(await productos.OrderBy(p => p.Id_Producto).ToListAsync(), categorias,
-                await db.Ajustes.AsNoTracking().SingleOrDefaultAsync() ?? new(), elegida, true);
+                await ConsultarAjustes(), elegida, true);
         }
         catch (SqlException ex)
         {
@@ -60,18 +76,8 @@ public class HomeController(AppDbContext db, ILogger<HomeController> logger) : C
     private static string? ResolverCategoria(IEnumerable<string> categorias, string? solicitada) =>
         categorias.FirstOrDefault(categoria => string.Equals(categoria, solicitada?.Trim(), StringComparison.OrdinalIgnoreCase));
 
-    private async Task<(AjustesTienda Ajustes, bool Disponible)> LeerAjustes()
-    {
-        try
-        {
-            return (await db.Ajustes.AsNoTracking().SingleOrDefaultAsync() ?? new(), true);
-        }
-        catch (SqlException ex)
-        {
-            logger.LogWarning("Mostrando los ajustes iniciales por falta de SQL Server ({Codigo}).", ex.Number);
-            return (new(), false);
-        }
-    }
+    private async Task<AjustesTienda> ConsultarAjustes() =>
+        await db.Ajustes.AsNoTracking().SingleOrDefaultAsync(a => a.Id == AjustesTienda.IdTienda) ?? new();
 
     public IActionResult Privacy() => View();
 

@@ -19,7 +19,9 @@ dotnet run --launch-profile http
 
 Abre [la tienda local](http://localhost:5280). El inicializador aplica las migraciones, crea los roles y carga 12 productos con los precios del prototipo. Las existencias iniciales son cero. Registra el stock real desde **Administración → Catálogo e inventario**. Para aplicar la migración a una base anterior, haz un respaldo y pruébala primero en una copia. La migración invalida las antiguas contraseñas en texto plano. Administración puede recuperar cada cuenta histórica con una contraseña nueva después de verificar al titular.
 
-Revisa **Administración → Ajustes de la tienda**. El número de Yape y el horario inicial son provisionales. Las cajas admiten cuatro sabores distintos por defecto. El negocio puede editar los precios, permitir repeticiones, actualizar el horario y registrar el contacto de WhatsApp desde el panel.
+Configura el número de Yape del negocio en **Administración → Ajustes de la tienda** para habilitar nuevos pedidos. Cada pedido nuevo conserva el número y el titular que estaban configurados al confirmar. Si un pedido anterior a la migración sigue pendiente, su detalle pide verificar el número con el local y permite enviar el comprobante de un pago ya realizado. Revisa también el horario y WhatsApp. Las cajas admiten cuatro sabores distintos por defecto y solo ofrecen el armado cuando hay existencias suficientes.
+
+Los pedidos nuevos reservan unidades durante 60 minutos. Define `Tienda__Reserva__Minutos` en el entorno de la aplicación para ajustar el plazo de los pedidos nuevos y los pagos rechazados. Operación conserva la reserva mientras revisa un comprobante. Si rechaza el pago, el cliente recibe un plazo nuevo para reenviarlo. La aplicación revisa las reservas cada 30 segundos mientras está en ejecución. Los pedidos anteriores a la migración siguen disponibles para su gestión manual.
 
 ## Validación
 

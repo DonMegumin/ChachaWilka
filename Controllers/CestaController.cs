@@ -19,15 +19,15 @@ public class CestaController(AppDbContext db, CarritoTienda carrito, PedidosTien
     {
         var seleccion = carrito.Leer(HttpContext.Session);
         return View(new CestaVM(await carrito.CalcularAsync(seleccion),
-            await db.Ajustes.AsNoTracking().SingleOrDefaultAsync() ?? new()));
+            await db.Ajustes.AsNoTracking().SingleOrDefaultAsync(a => a.Id == AjustesTienda.IdTienda) ?? new()));
     }
 
     public async Task<IActionResult> Combo(string? categoria)
     {
         categoria = categoria == CatalogoMarca.Cremas ? categoria : CatalogoMarca.Licores;
-        var ajustes = await db.Ajustes.AsNoTracking().SingleOrDefaultAsync() ?? new();
-        var opcion = await db.productos.AsNoTracking().Where(p => p.Activo && p.Categorias.Activa &&
-            p.Categorias.Nombre_Categoria == categoria && p.Stock > p.Reservado && p.Precio > 0).OrderBy(p => p.Nombre).ToListAsync();
+        var ajustes = await db.Ajustes.AsNoTracking().SingleOrDefaultAsync(a => a.Id == AjustesTienda.IdTienda) ?? new();
+        var opcion = await carrito.SaboresParaCajas().Where(p => p.Categorias.Nombre_Categoria == categoria)
+            .OrderBy(p => p.Nombre).ToListAsync();
         return View(new ComboVM(categoria, opcion, CarritoTienda.PrecioCombo(ajustes, categoria), ajustes.PermitirRepeticiones));
     }
 

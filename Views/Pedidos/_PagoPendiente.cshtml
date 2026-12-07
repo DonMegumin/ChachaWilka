@@ -1,0 +1,48 @@
+@model DetallePedidoVM
+@{
+    var pedido = Model.Pedido;
+    var hoy = RelojTienda.EnLima(Model.Ahora);
+}
+<section class="panel resumen pago-pendiente" aria-labelledby="titulo-pago">
+    <div class="pago-destino">
+        <h2 id="titulo-pago">Pago por Yape</h2>
+        <p>Total a pagar <strong class="pago-total">S/ @pedido.Total.ToString("0.00")</strong></p>
+        @if (string.IsNullOrWhiteSpace(pedido.YapeDestino))
+        {
+            <p>Confirma el número de Yape con el local antes de pagar. Si ya pagaste, registra tu comprobante.</p>
+        }
+        else
+        {
+            <div class="pago-numero">
+                <span class="numero-yape" id="numero-yape">@pedido.YapeDestino</span>
+                <button type="button" class="boton boton-secundario" data-copiar-yape hidden>Copiar número</button>
+            </div>
+            @if (!string.IsNullOrWhiteSpace(pedido.TitularYapeDestino))
+            {
+                <p>Titular de Yape <strong>@pedido.TitularYapeDestino</strong></p>
+            }
+            <p class="pago-resultado-copia" role="status" data-copia-yape></p>
+        }
+        @if (pedido.ReservaHasta is { } hasta)
+        {
+            <p class="plazo-reserva">
+                Envía el comprobante antes del <time datetime="@hasta.ToString("O")">@RelojTienda.EnLima(hasta).ToString("dd/MM/yyyy 'a las' HH:mm")</time> (hora de Lima).
+            </p>
+        }
+    </div>
+    <form asp-action="Pago" asp-route-id="@pedido.Id_Pedido" enctype="multipart/form-data" method="post" class="formulario pago-formulario">
+        <label for="Evidencia">Subir comprobante</label>
+        <input id="Evidencia" name="Evidencia" type="file" accept=".jpg,.jpeg,.png,.pdf,image/jpeg,image/png,application/pdf" aria-describedby="formatos-comprobante" />
+        <small id="formatos-comprobante">JPG, PNG o PDF de hasta 5 MB.</small>
+        <label for="Referencia">Código de operación</label>
+        <input name="Referencia" id="Referencia" maxlength="40" autocapitalize="characters" spellcheck="false" aria-describedby="ayuda-operacion" />
+        <small id="ayuda-operacion">Puedes enviar el código, el archivo o ambos.</small>
+        <div class="pago-fecha-importe">
+            <div><label for="Monto">Importe pagado (S/)</label>
+                <input name="Monto" id="Monto" type="text" inputmode="decimal" value="@pedido.Total.ToString("0.00", System.Globalization.CultureInfo.InvariantCulture)" required /></div>
+            <div><label for="Fecha">Fecha del pago</label>
+                <input id="Fecha" name="Fecha" type="date" value="@hoy.ToString("yyyy-MM-dd")" required /></div>
+        </div>
+        <button class="boton boton-primario" type="submit" data-enviar="Enviando comprobante…">Enviar a revisión</button>
+    </form>
+</section>

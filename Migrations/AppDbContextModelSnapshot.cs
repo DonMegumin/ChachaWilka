@@ -445,6 +445,9 @@ namespace ChachaWilka.Migrations
                     b.Property<int>("Id_Usuario")
                         .HasColumnType("int");
 
+                    b.Property<DateTimeOffset?>("ReservaHasta")
+                        .HasColumnType("datetimeoffset");
+
                     b.Property<DateTimeOffset?>("Retirado")
                         .HasColumnType("datetimeoffset");
 
@@ -455,6 +458,10 @@ namespace ChachaWilka.Migrations
                         .HasColumnType("nvarchar(25)")
                         .HasDefaultValue("Historico");
 
+                    b.Property<string>("TitularYapeDestino")
+                        .HasMaxLength(80)
+                        .HasColumnType("nvarchar(80)");
+
                     b.Property<decimal>("Total")
                         .HasPrecision(18, 2)
                         .HasColumnType("decimal(18,2)");
@@ -464,6 +471,10 @@ namespace ChachaWilka.Migrations
                         .IsRequired()
                         .ValueGeneratedOnAddOrUpdate()
                         .HasColumnType("rowversion");
+
+                    b.Property<string>("YapeDestino")
+                        .HasMaxLength(20)
+                        .HasColumnType("nvarchar(20)");
 
                     b.HasKey("Id_Pedido");
 
@@ -476,6 +487,9 @@ namespace ChachaWilka.Migrations
                         .HasFilter("[ClaveConfirmacion] IS NOT NULL");
 
                     b.HasIndex("Situacion", "Creado");
+
+                    b.HasIndex("Situacion", "ReservaHasta")
+                        .HasFilter("[ReservaHasta] IS NOT NULL");
 
                     b.ToTable("pedidos");
                 });

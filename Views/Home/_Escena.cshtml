@@ -18,10 +18,12 @@
         var (sabor, producto) = destacados[indice];
         var primera = indice == 0;
         var categoria = producto.Categorias?.Nombre_Categoria ?? producto.Categoria;
+        var fotoMovil = Url.Content($"~/images/chachawillka/escena-{sabor.Campana}-movil.webp");
+        var foto = Url.Content($"~/images/chachawillka/escena-{sabor.Campana}.webp");
         <article class="escena-slide escena-@sabor.Fondo @(primera ? "actual" : null)" inert="@(!primera)" aria-hidden="@(!primera ? "true" : null)" data-slide>
             <picture class="escena-imagen">
-                <source media="(max-width: 680px)" srcset="@Url.Content($"~/images/chachawillka/escena-{sabor.Campana}-movil.webp")" />
-                <img src="@Url.Content($"~/images/chachawillka/escena-{sabor.Campana}.webp")" fetchpriority="@(primera ? "high" : "low")" width="1536" height="1024" alt="@producto.Nombre" />
+                <source media="(max-width: 680px)" srcset="@(primera ? fotoMovil : null)" data-srcset="@(primera ? null : fotoMovil)" />
+                <img src="@(primera ? foto : null)" data-src="@(primera ? null : foto)" fetchpriority="@(primera ? "high" : null)" width="1536" height="1024" alt="@producto.Nombre" />
             </picture>
             <div class="escena-copy">
                 <span class="escena-origen">@categoria · CHACHAPOYAS</span>

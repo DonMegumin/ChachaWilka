@@ -17,7 +17,10 @@ namespace ChachaWilka.Models
         public EstadoPedido Situacion { get; set; }
         [StringLength(24)] public string? Codigo { get; set; }
         public Guid? ClaveConfirmacion { get; set; }
+        [StringLength(20)] public string? YapeDestino { get; set; }
+        [StringLength(80)] public string? TitularYapeDestino { get; set; }
         public DateTimeOffset Creado { get; set; } = DateTimeOffset.UtcNow;
+        public DateTimeOffset? ReservaHasta { get; set; }
         public DateTimeOffset? Retirado { get; set; }
         [Timestamp] public byte[] Version { get; set; } = [];
         public ICollection<EventoPedido> Historial { get; set; } = [];

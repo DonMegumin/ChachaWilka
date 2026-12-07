@@ -66,6 +66,14 @@ function iniciarEscena(escena) {
     const botones = [...selector.querySelectorAll("[data-escena-indice]")];
     const slides = [...escena.querySelectorAll("[data-slide]")];
     function elegirEscena(indice) {
+        const foto = slides[indice].querySelector("img[data-src]");
+        if (foto?.dataset.src) {
+            const versionMovil = slides[indice].querySelector("source[data-srcset]");
+            versionMovil.srcset = versionMovil.dataset.srcset;
+            foto.src = foto.dataset.src;
+            delete foto.dataset.src;
+            delete versionMovil.dataset.srcset;
+        }
         slides.forEach((slide, posicion) => {
             const actual = posicion === indice;
             slide.classList.toggle("actual", actual);

@@ -41,6 +41,16 @@ public sealed class CarritoTienda(AppDbContext db)
 
     public void Vaciar(ISession sesion) => sesion.Remove(Clave);
 
+    public IQueryable<Producto> SaboresParaCajas() => db.productos.AsNoTracking()
+        .Where(p => p.Activo && p.Categorias.Activa && p.Precio > 0 && p.Stock > p.Reservado &&
+            (p.Categorias.Nombre_Categoria == CatalogoMarca.Licores || p.Categorias.Nombre_Categoria == CatalogoMarca.Cremas));
+
+    public static bool HaySaboresParaCaja(IEnumerable<Producto> productos, bool repetirSabores)
+    {
+        var vendibles = productos.Where(p => p.Precio > 0 && p.Disponible > 0);
+        return repetirSabores ? vendibles.Sum(p => (long)p.Disponible) >= 4 : vendibles.Take(4).Count() == 4;
+    }
+
     public async Task<CarritoCalculado> CalcularAsync(SeleccionCarrito seleccion, bool seguimiento = false)
     {
         var ids = seleccion.Botellas.Keys.Concat(seleccion.Combos.SelectMany(c => c.Sabores)).Distinct().ToArray();
@@ -51,7 +61,9 @@ public sealed class CarritoTienda(AppDbContext db)
         var consulta = seguimiento ? db.productos.AsTracking() : db.productos.AsNoTracking();
         var productos = await consulta.Include(p => p.Categorias).Where(p => ids.Contains(p.Id_Producto))
             .ToDictionaryAsync(p => p.Id_Producto);
-        var ajustes = seleccion.Combos.Count > 0 ? await db.Ajustes.AsNoTracking().SingleOrDefaultAsync() ?? new() : null;
+        var ajustes = seleccion.Combos.Count > 0
+            ? await db.Ajustes.AsNoTracking().SingleOrDefaultAsync(a => a.Id == AjustesTienda.IdTienda) ?? new()
+            : null;
 
         foreach (var (id, cantidad) in seleccion.Botellas)
         {

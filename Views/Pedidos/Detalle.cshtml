@@ -8,6 +8,7 @@
         EstadoPedido.EnPreparacion, EstadoPedido.ListoRecojo, EstadoPedido.Retirado
     };
     var pasoActual = Array.IndexOf(recorrido, pedido.Situacion);
+    var estadoVisible = Model.PlazoVencido ? EstadoPedido.Vencido : pedido.Situacion;
     ViewData["Title"] = "Pedido " + codigo;
     var consultaWhatsApp = "https://wa.me/" + Model.Ajustes.WhatsApp + "?text=" + Uri.EscapeDataString("Hola, quisiera consultar por mi pedido " + codigo + ".");
 }
@@ -15,9 +16,20 @@
     <a class="regreso" asp-controller="@(Model.Personal ? "Operacion" : "Pedidos")" asp-action="Index">← Volver a @(Model.Personal ? "operación" : "mis pedidos")</a>
     <div class="seccion-cabecera cabecera-pedido">
         <div><h1>@codigo</h1><p>Registrado el @pedido.Fecha.ToString("dd/MM/yyyy")</p></div>
-        <span class="estado" data-estado="@pedido.Situacion">@pedido.Situacion.Etiqueta()</span>
+        <span class="estado" data-estado="@estadoVisible">@estadoVisible.Etiqueta()</span>
     </div>
-    @if (pasoActual >= 0)
+    @if (Model.PuedePagar)
+    {
+        <partial name="_PagoPendiente" model="Model" />
+    }
+    else if (Model.PlazoVencido && !Model.Personal)
+    {
+        <div class="aviso aviso-error reserva-vencida">
+            <p>Terminó el plazo para enviar el comprobante. Si ya hiciste el pago, contacta al local para revisar tu caso.</p>
+            <a class="subrayado" href="#consultas">Consultar sobre este pedido</a>
+        </div>
+    }
+    @if (pasoActual >= 0 && !Model.PlazoVencido)
     {
         <ol class="ruta-pedido" aria-label="Progreso del pedido">
             @for (var i = 0; i < recorrido.Length; i++)
@@ -73,46 +85,31 @@
             </section>
         </div>
         <div class="apilado">
-            <section class="panel resumen">
-                <h2>Pago por Yape</h2>
-                @if (pedido.Situacion == EstadoPedido.PendientePago && !Model.Personal)
-                {
-                    @if (string.IsNullOrWhiteSpace(Model.Ajustes.Yape)) { <p>Consulta con el negocio antes de enviar un pago.</p> }
-                    else
+            @if (!Model.PuedePagar || Model.Pagos.Count > 0)
+            {
+                <section class="panel resumen">
+                    <h2>Comprobantes de pago</h2>
+                    @if (Model.Pagos.Count == 0) { <p>Aún no hay un pago registrado.</p> }
+                    @foreach (var pago in Model.Pagos)
                     {
-                        <p>Yapea <strong>S/ @pedido.Total.ToString("0.00")</strong> al número del negocio.</p>
-                        <p class="numero-yape">@Model.Ajustes.Yape</p>
-                        @if (!string.IsNullOrWhiteSpace(Model.Ajustes.TitularYape)) { <p>Titular: @Model.Ajustes.TitularYape</p> }
-                        <p>Registra el código de operación o adjunta el comprobante. El personal revisará el abono.</p>
-                        <form asp-action="Pago" asp-route-id="@pedido.Id_Pedido" enctype="multipart/form-data" method="post" class="formulario">
-                            <label for="Referencia">Código de operación</label><input name="Referencia" id="Referencia" maxlength="40" />
-                            <label for="Monto">Importe pagado (S/)</label><input name="Monto" id="Monto" type="number" step="0.01" min="0.01" value="@pedido.Total.ToString("0.00", System.Globalization.CultureInfo.InvariantCulture)" required />
-                            <label for="Fecha">Fecha del pago</label><input id="Fecha" name="Fecha" type="date" value="@RelojTienda.Hoy.ToString("yyyy-MM-dd")" required />
-                            <label for="Evidencia">Comprobante (JPG, PNG o PDF, hasta 5 MB)</label><input id="Evidencia" name="Evidencia" type="file" accept=".jpg,.jpeg,.png,.pdf" />
-                            <button class="boton boton-primario" type="submit">Enviar a revisión ↗</button>
-                        </form>
+                        <article class="intento">
+                            <p><strong>@pago.Estado.Etiqueta()</strong> · @pago.Fecha.ToString("dd/MM/yyyy") · S/ @pago.Total.ToString("0.00")</p>
+                            @if (pago.Referencia != null) { <p>Código de operación: @pago.Referencia</p> }
+                            @if (pago.Motivo != null) { <p>@pago.Motivo</p> }
+                            @if (pago.Evidencia) { <a asp-action="Evidencia" asp-route-id="@pago.Id" class="subrayado">Descargar comprobante</a> }
+                            @if (Model.Personal && pago.Estado == EstadoPago.PendienteRevision)
+                            {
+                                <form asp-controller="Operacion" asp-action="Revisar" asp-route-id="@pedido.Id_Pedido" method="post" class="formulario">
+                                    <input type="hidden" name="pago" value="@pago.Id" />
+                                    <label class="casilla"><input type="checkbox" name="recepcionConfirmada" value="true" /><span>Contrasté que se recibió la operación y el importe en Yape.</span></label>
+                                    <label for="motivo-pago-@pago.Id">Motivo si rechazas</label><input id="motivo-pago-@pago.Id" name="motivo" maxlength="200" />
+                                    <div class="acciones"><button class="boton boton-primario" type="submit" name="aprobar" value="true">Verificar</button><button class="boton boton-secundario" type="submit" name="aprobar" value="false">Rechazar</button></div>
+                                </form>
+                            }
+                        </article>
                     }
-                }
-                @if (Model.Pagos.Count == 0 && (Model.Personal || pedido.Situacion != EstadoPedido.PendientePago)) { <p>Aún no hay un pago registrado.</p> }
-                @foreach (var pago in Model.Pagos)
-                {
-                    <article class="intento">
-                        <p><strong>@pago.Estado.Etiqueta()</strong> · @pago.Fecha.ToString("dd/MM/yyyy") · S/ @pago.Total.ToString("0.00")</p>
-                        @if (pago.Referencia != null) { <p>Código de operación: @pago.Referencia</p> }
-                        @if (pago.Motivo != null) { <p>@pago.Motivo</p> }
-                        @if (pago.Evidencia) { <a asp-action="Evidencia" asp-route-id="@pago.Id" class="subrayado">Descargar comprobante</a> }
-                        @if (Model.Personal && pago.Estado == EstadoPago.PendienteRevision)
-                        {
-                            <form asp-controller="Operacion" asp-action="Revisar" asp-route-id="@pedido.Id_Pedido" method="post" class="formulario">
-                                <input type="hidden" name="pago" value="@pago.Id" />
-                                <label class="casilla"><input type="checkbox" name="recepcionConfirmada" value="true" /><span>Contrasté que se recibió la operación y el importe en Yape.</span></label>
-                                <label for="motivo-pago-@pago.Id">Motivo si rechazas</label><input id="motivo-pago-@pago.Id" name="motivo" maxlength="200" />
-                                <div class="acciones"><button class="boton boton-primario" type="submit" name="aprobar" value="true">Verificar</button><button class="boton boton-secundario" type="submit" name="aprobar" value="false">Rechazar</button></div>
-                            </form>
-                        }
-                    </article>
-                }
-            </section>
+                </section>
+            }
             <section class="panel">
                 <h2>Recojo en el local</h2>
                 <p>@Model.Ajustes.Direccion<br />@Model.Ajustes.Horario</p>
